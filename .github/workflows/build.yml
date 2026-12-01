@@ -100,3 +100,24 @@ jobs:
       run: python3 scripts/ctx_lint.py . --issues
       env:
         GH_TOKEN: ${{ github.token }}
+
+  # Единственный обязательный чек: джобы выше можно переименовать или разбить,
+  # не трогая ruleset. `always()` нужен, чтобы падение сборки не оставляло
+  # job пропущенной — пропущенный обязательный чек блокирует мерж молча.
+  ci-result:
+    name: CI Result
+    if: always()
+    needs: [build-and-pack, ctx-lint]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all jobs status
+        run: |
+          if [[ "${{ needs.build-and-pack.result }}" != "success" ]]; then
+            echo "❌ Один или несколько джобов матрицы завершились с ошибкой."
+            exit 1
+          fi
+          if [[ "${{ needs.ctx-lint.result }}" != "success" ]]; then
+            echo "❌ Проверка базы знаний завершилась с ошибкой."
+            exit 1
+          fi
+          echo "✅ Все сборки, тесты и проверки пройдены."
