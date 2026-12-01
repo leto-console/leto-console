@@ -36,9 +36,15 @@ jobs:
 
     - name: Install Dependencies (Linux)
       if: runner.os == 'Linux'
+      run: sudo apt-get install -y -q ninja-build
+
+    # SDL2 подключается только в ветке __LINUX__ (find_package в CMakeLists).
+    # STM32 собирается arm-none-eabi и пакета не использует.
+    - name: Install SDL2 (Linux)
+      if: runner.os == 'Linux' && !startsWith(matrix.preset, 'stm32')
       run: |
         sudo apt-get update
-        sudo apt-get install -y -q ninja-build libsdl2-dev
+        sudo apt-get install -y -q libsdl2-dev
 
     # Пресет определяет тулчейн, а не раннер: linux-st7735-debug идёт по
     # __LINUX__ и в arm-none-eabi не нуждается.
