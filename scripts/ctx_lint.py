@@ -31,14 +31,9 @@ MIN_DESCRIPTION = 40
 AI_MARKER = "Написано AI-агентом"
 
 # Коммит от сервисного аккаунта не связывается с владельцем: PR выглядит чужим,
-# а правила ревью считают автора ботом. Владелец за историю менял адреса, поэтому
-# список, а не конкретная пара имя/почта.
-OWNER_EMAILS = {
-    "rtimurai@gmail.com",
-    "timurahimov@yandex.ru",
-    "lollipopnote8@gmail.com",
-    "rakhimov.timur2001@gmail.com",
-}
+# а правила ревью считают автора ботом. Проверка от обратного — запрещены только
+# сервисные аккаунты, новый участник проходит без правки этого файла.
+SERVICE_AUTHOR_RE = re.compile(r"openhands|agent[- ]?canvas|open[- ]?hands", re.IGNORECASE)
 COMMIT_RE = re.compile(r"^(?P<sha>[0-9a-f]+) (?P<name>.*) <(?P<email>[^>]*)>$")
 
 PATH_RE = re.compile(r"`([A-Za-z][\w./@{},-]*/[\w./@{},-]+)`")
@@ -194,11 +189,11 @@ def check_ai_marker(root: Path) -> None:
 
 
 def check_authors(root: Path) -> None:
-    """Автор HEAD — владелец, а не сервисный аккаунт агента.
+    """Автор HEAD — человек, а не сервисный аккаунт агента.
 
-    Проверяется только HEAD: диапазон до main зависит от свежести локальных ref'ов
-    и даёт разные ответы локально и в CI. Плохой автор ловится на том коммите,
-    которым он создан.
+    Запрещены только известные сервисные авторы, поэтому новый участник проекта
+    не требует правки списка. Проверяется только HEAD: диапазон до main зависит
+    от свежести локальных ref'ов и даёт разные ответы локально и в CI.
     """
     result = subprocess.run(
         ["git", "log", "-1", "--format=%h %an <%ae>"], cwd=root, capture_output=True, text=True
@@ -206,11 +201,12 @@ def check_authors(root: Path) -> None:
     if result.returncode != 0:
         warn("автор коммита не проверен: git log недоступен")
         return
-    match = COMMIT_RE.match(result.stdout.strip())
-    if match and match["email"] not in OWNER_EMAILS:
+    line = result.stdout.strip()
+    match = COMMIT_RE.match(line)
+    if match and SERVICE_AUTHOR_RE.search(f"{match['name']} {match['email']}"):
         err(
-            f"коммит {match['sha']} от {match['email']} — автор должен быть владельцем "
-            f"(git config user.email, затем commit --amend --reset-author)"
+            f"коммит {match['sha']} от {match['email']} — это сервисный аккаунт, "
+            f"автором должен быть человек (git config user.email, затем commit --amend --reset-author)"
         )
 
 
