@@ -15,10 +15,13 @@ description: Прогнать проверки LETO перед коммитом 
 ## Что внутри
 
 1. `leto-sync`-инвариант: сборка идёт по цепочке `LetoAPI → LetoCore → LetoOS → leto-console`.
-2. Пресет и наличие тестов скрипт не хранит: linux-пресет берётся из
-   `cmake --list-presets`, `ctest` запускается, если в каталоге сборки есть
-   `CTestTestfile.cmake`. Переименование пресета скрипт не сломает.
-3. Проверка выгрузки игры (только `--full`, нужен собранный `Apps/linux-debug/<Game>/`):
+2. Пресет и наличие тестов скрипт не хранит: пресет хоста берётся из
+   `cmake --list-presets` (`linux-*` или `macos-*` по `uname -s`), `ctest`
+   запускается, если в каталоге сборки есть `CTestTestfile.cmake`.
+   `LETO_PRESET=<имя>` переопределяет выбор.
+3. Проверка выгрузки игры (только `--full` и только на Linux: `STB_GNU_UNIQUE` —
+   свойство glibc, в Mach-O такой категории нет; нужен собранный
+   `Apps/linux-debug/<Game>/`):
 
 ```sh
 nm -C "$LETO_PATH/Apps/linux-debug/Battleship/libBattleship.so" | grep ' u ' | wc -l   # 0
@@ -31,10 +34,10 @@ nm -C "$LETO_PATH/Apps/linux-debug/Battleship/libBattleship.so" | grep ' u ' | w
 
 - Не запускать полный прогон в цикле. Итерация — сборка одного репозитория;
   `leto-check` — перед коммитом; `--full` — перед PR и при правках загрузчика/CMake.
-- CI собирает STM32, Windows и Linux одной матрицей `build-and-pack`. Строка
-  `linux-st7735-debug` — единственное место, где компилируется ветка загрузчика на
-  `dlopen`; STM32 и Windows её не видят. Правка загрузчика без локального
-  Linux-прогона непроверена.
+- CI собирает STM32, Windows, Linux и macOS одной матрицей `build-and-pack`.
+  Ветку загрузчика на `dlopen` компилируют строки `linux-st7735-debug` и
+  `macos-st7735-debug`; STM32 и Windows её не видят. Правка загрузчика без
+  локального Unix-прогона непроверена.
 - Зависимости в этой джобе приходят через `FetchContent` (без `LETO_PATH`), поэтому
   она же прогоняет тесты `LetoOS` из `_deps/letoos-build`. `LETO_TEST_CONSOLE`
   указывает на эмулятор из той же сборки и делает E2E загрузчика обязательными: без

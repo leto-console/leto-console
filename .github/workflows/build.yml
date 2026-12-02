@@ -1,4 +1,4 @@
-name: Multi-Platform Build (STM32, Windows & Linux)
+name: Multi-Platform Build (STM32, Windows, Linux & macOS)
 
 on:
   push:
@@ -28,6 +28,11 @@ jobs:
           - preset: "linux-st7735-debug"
             os: ubuntu-latest
             test: true
+          # Тот же Unix-бэкенд на arm64: единственный раннер, где ld64 видит
+          # невыровненный указатель в ABI (#93).
+          - preset: "macos-st7735-debug"
+            os: macos-latest
+            test: true
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -38,13 +43,18 @@ jobs:
       if: runner.os == 'Linux'
       run: sudo apt-get install -y -q ninja-build
 
-    # SDL2 подключается только в ветке __LINUX__ (find_package в CMakeLists).
-    # STM32 собирается arm-none-eabi и пакета не использует.
+    # SDL2 подключается только в ветке __LINUX__ (find_package в CMakeLists);
+    # её же собирает macOS. STM32 собирается arm-none-eabi и пакета не использует.
     - name: Install SDL2 (Linux)
       if: runner.os == 'Linux' && !startsWith(matrix.preset, 'stm32')
       run: |
         sudo apt-get update
         sudo apt-get install -y -q libsdl2-dev
+
+    # CMake находит Homebrew через brew --prefix, отдельные пути не нужны.
+    - name: Install Dependencies (macOS)
+      if: runner.os == 'macOS'
+      run: brew install sdl2
 
     # Пресет определяет тулчейн, а не раннер: linux-st7735-debug идёт по
     # __LINUX__ и в arm-none-eabi не нуждается.
