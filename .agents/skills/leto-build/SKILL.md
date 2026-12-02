@@ -19,16 +19,16 @@ export LETO_PATH="$HOME/leto/"
 ./scripts/leto-check.sh --full    # вся цепочка, конфигурация при первом запуске
 ```
 
-Один репозиторий: пресет берётся из `cmake --list-presets` (linux-пресет
-в каждом ровно один).
+Один репозиторий: пресет берётся из `cmake --list-presets` (пресет хоста в
+каждом ровно один — `linux-*` на Linux, `macos-*` на macOS).
 
 ```sh
 cd "$LETO_PATH/LetoCore"
-cmake --list-presets                      # linux-пресет в репозитории один
-cmake --preset <linux-пресет>
+cmake --list-presets                      # пресет хоста в репозитории один
+cmake --preset <пресет-хоста>
 ```
 
-Зависимости: `cmake`, `ninja-build`, `libsdl2-dev`.
+Зависимости: `cmake`, `ninja-build`, `libsdl2-dev` (на macOS — `brew install sdl2`).
 `LETO_PATH` читается как `$ENV{LETO_PATH}`: задан — берутся локальные include/lib
 соседних репозиториев, не задан — зависимости тянутся через `FetchContent`
 (так собирает CI, порядок там не нужен).
@@ -45,7 +45,8 @@ done
 ```
 
 Ориентиры: прошивка — `stm32f401xc-*`/`stm32f411xe-*`, ПК — `win-*`, `linux-*`,
-`macos-*` (macOS есть в `LetoCore`, в `LetoAPI`/`LetoOS` пресетов нет).
+`macos-*`. macOS собирается по ветке `__LINUX__` (Unix-бэкенд), см. ADR 0003:
+пресет `macos-*` есть во всех пяти репозиториях, включая игры.
 
 ## Инкрементально
 

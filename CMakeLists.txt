@@ -93,6 +93,7 @@ else ()
 
 	elseif (${PRESET_DEFINE_MACRO} STREQUAL "__LINUX__")
 
+		# Unix-бэкенд обслуживает и Linux, и macOS (см. ADR 0003).
 		find_package(SDL2 REQUIRED CONFIG)
 
 		add_executable ("${PROJECT_NAME}" "Core/Main/App.cpp" "${CPP_COURCES}")

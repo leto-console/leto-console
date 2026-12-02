@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Единая точка проверки LETO: сборка затронутых репозиториев по цепочке + ctest.
 #
-# Пресеты не перечислены списком: их отдаёт `cmake --list-presets`, linux-пресет
-# в каждом репозитории один. Тесты определяются по наличию CTestTestfile.cmake.
+# Пресеты не перечислены списком: их отдаёт `cmake --list-presets`, пресет хоста
+# в каждом репозитории один (linux на Linux, macos на macOS). Тесты определяются
+# по наличию CTestTestfile.cmake.
 set -u
 
 usage() {
@@ -47,13 +48,23 @@ run_logged() {   # run_logged <описание> <команда...>
     fi
 }
 
+# Пресет текущей ОС: на Darwin макось, иначе linux. `condition` в пресетах
+# прячет чужие платформы не везде (linux-пресеты безусловны), поэтому выбор по
+# имени, а не «первый из списка».
+host_preset_prefix() {
+    case "$(uname -s)" in
+        Darwin) printf 'macos' ;;
+        *)      printf 'linux' ;;
+    esac
+}
+
 preset_for() {   # $1 = каталог репозитория
     if [ -n "${LETO_PRESET:-}" ]; then
         printf '%s' "$LETO_PRESET"
         return 0
     fi
     ( cd "$1" && cmake --list-presets 2>/dev/null ) \
-        | sed -n 's/^ *"\([^"]*\)".*/\1/p' | grep -m1 '^linux'
+        | sed -n 's/^ *"\([^"]*\)".*/\1/p' | grep -m1 -e "^$(host_preset_prefix)"
 }
 
 if [ ${#EXPLICIT[@]} -gt 0 ]; then
@@ -84,7 +95,7 @@ for repo in "${ORDER[@]}"; do
     [ -d "$dir" ] || die "$repo: нет клона в $LETO_PATH"
 
     preset=$(preset_for "$dir")
-    [ -n "$preset" ] || die "$repo: нет linux-пресета (cmake --list-presets)"
+    [ -n "$preset" ] || die "$repo: нет пресета $(host_preset_prefix)-* (cmake --list-presets)"
     build="$dir/build/$preset"
 
     if [ ! -d "$build" ]; then
@@ -101,7 +112,9 @@ for repo in "${ORDER[@]}"; do
     fi
 done
 
-if [ "$MODE" = full ]; then
+# STB_GNU_UNIQUE — свойство glibc: на Darwin такой символьной категории нет,
+# и та же проверка там ничего не доказывает. Поэтому она выполняется на Linux.
+if [ "$MODE" = full ] && [ "$(host_preset_prefix)" = linux ]; then
     for so in "$LETO_PATH"/Apps/linux-debug/*/*.so; do
         [ -e "$so" ] || continue
         uniques=$(nm -C "$so" | grep -c ' u ')
