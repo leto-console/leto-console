@@ -82,7 +82,7 @@
 | Скрипты локальной сборки | `scripts/` |
 | Пресеты (источник правды) | `CMakePresets.json`; список отдаёт `cmake --list-presets` |
 | Тесты | `LetoCore/Tests`, `LetoOS/Tests`; запускает их linux-пресет |
-| Решения «почему так» | `docs/adr/` |
+| Решения «почему так» | `docs/adr/`, дизайн UI — `docs/UI` |
 
 ## Скиллы
 
