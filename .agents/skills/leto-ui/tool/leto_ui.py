@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import math
 import os
 import struct
 import sys
@@ -88,6 +89,10 @@ FONT = {
 
 # Палитры проверены на схлопывание в RGB565: соседние тона не сливаются.
 PALETTES = {
+    # Светлая тема: белый фон, чёрные чернила. На солнце контраст чёрного по
+    # белому выше, чем наоборот, поэтому системный интерфейс рисуется так.
+    "paper": {"fg": (0x00, 0x00, 0x00), "bg": (0xFF, 0xFF, 0xFF), "dim": (0x96, 0x96, 0x96),
+              "accent": (0x00, 0x00, 0x00)},
     "mono": {"fg": (0xE8, 0xEA, 0xE6), "bg": (0x0D, 0x0F, 0x11), "dim": (0x7B, 0x81, 0x7B),
              "accent": (0xE8, 0xEA, 0xE6)},
     "phosphor": {"fg": (0x9B, 0xE3, 0x9B), "bg": (0x07, 0x12, 0x07), "dim": (0x4C, 0x7C, 0x4C),
@@ -183,7 +188,32 @@ class Frame:
                     elif BAYER[y & 3][x & 3] < level * 4:
                         self.p(x, y, v)
 
-    def bitmap(self, rows, x, y, v=1, scale=1, name="sprite"):
+    def round_rect(self, x0, y0, x1, y1, r=6, v=1, fill=True, t=2):
+        """Скруглённый прямоугольник — основной блок системного интерфейса.
+
+        Углы считаются по окружности, а не «ступенькой»: на радиусах 6–9 px
+        ступенька на 1 бите читается как скол. `t` — толщина рамки при
+        `fill=False`; внутренний радиус уменьшается на ту же величину, иначе
+        рамка в углах расползается в две линии.
+        """
+        x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
+        if fill:
+            for y in range(y0, y1 + 1):
+                i = _round_inset(y, y0, y1, r)
+                self.rect(x0 + i, y, x1 - i, y, v)
+            return
+        for y in range(y0, y1 + 1):
+            oi = _round_inset(y, y0, y1, r)
+            ii = _round_inset(y, y0 + t, y1 - t, max(0, r - t))
+            a, b = x0 + oi, x1 - oi
+            ia, ib = x0 + t + ii, x1 - t - ii
+            if y < y0 + t or y > y1 - t or ib < ia:
+                self.rect(a, y, b, y, v)
+            else:
+                self.rect(a, y, ia - 1, y, v)
+                self.rect(ib + 1, y, b, y, v)
+
+    def bitmap(self, rows, x, y, v=1, scale=1, name="sprite", optical=False):
         for j, line in enumerate(rows):
             for i, ch in enumerate(line):
                 if ch in "#1":
@@ -193,7 +223,24 @@ class Frame:
                         self.rect(x + i * scale, y + j * scale,
                                   x + i * scale + scale - 1,
                                   y + j * scale + scale - 1, v)
-        self.block(name, x, y, len(rows[0]) * scale, len(rows) * scale)
+        # Спрайт, а не блок компоновки: 11x9 не бывает кратен 4, и требование
+        # сетки к глифу заставило бы растягивать значок под сетку.
+        # `optical` — выравнивание по видимым чернилам: у кольца аватара
+        # верхняя и нижняя строки пустые, и по рамке он встаёт на 1 px ниже.
+        self.marks.append({"kind": "sprite", "name": name, "x": int(x), "y": int(y),
+                           "w": len(rows[0]) * scale, "h": len(rows) * scale,
+                           "optical": bool(optical)})
+
+    def cover(self, x0, y0, x1, y1, name="overlay"):
+        """Непрозрачный слой: то, что под ним, не читается и не проверяется.
+
+        Панель и тост закрывают сцену целиком, поэтому наложение текста под
+        ними — не ошибка, а смысл слоя. Проверяется только то, что нарисовано
+        до слоя: элементы самого слоя живут по общим правилам.
+        """
+        self.marks.append({"kind": "cover", "name": name, "x": int(x0), "y": int(y0),
+                           "w": int(x1) - int(x0) + 1, "h": int(y1) - int(y0) + 1,
+                           "idx": len(self.marks)})
 
     def text(self, x, y, s, v=1, scale=1):
         for i, ch in enumerate(s.upper()):
@@ -224,7 +271,9 @@ class Frame:
                            "w": int(w), "h": int(h), "strip": int(w) >= self.w})
 
     def text_right(self, x_right, y, s, v=1, scale=1):
-        self.text(x_right - text_width(s, scale) + 1, y, s, v, scale)
+        # x_right — последний допустимый пиксель, поэтому вычитаем полную
+        # ширину: с `- w + 1` текст выходил на 1 px за поле.
+        self.text(x_right - text_width(s, scale), y, s, v, scale)
 
     def text_center(self, cx, y, s, v=1, scale=1):
         self.text(cx - text_width(s, scale) // 2, y, s, v, scale)
@@ -250,9 +299,9 @@ class Frame:
 
     def png(self, scale=1, palette="mono", display="st7735"):
         pal = PALETTES[palette]
+        # Палитра задаёт цвета, display — только размер кадра. Жёсткая
+        # «белым по чёрному» для ssd1306 молча теряла светлую тему.
         fg, bg = pal["fg"], pal["bg"]
-        if display == "ssd1306":
-            fg, bg = (255, 255, 255), (0, 0, 0)
         rows = []
         for y in range(self.h):
             line = bytearray()
@@ -270,6 +319,19 @@ class Frame:
 
 def text_width(s, scale=1):
     return max(0, len(s) * 6 * scale - scale)
+
+
+def _round_inset(y, y0, y1, r):
+    """Насколько строка y уже прямоугольника в скруглённых углах."""
+    if r <= 0:
+        return 0
+    if y < y0 + r:
+        dy = y0 + r - y
+        return r - math.isqrt(max(0, r * r - dy * dy))
+    if y > y1 - r:
+        dy = y - (y1 - r)
+        return r - math.isqrt(max(0, r * r - dy * dy))
+    return 0
 
 
 def _png(width, height, rows):
@@ -294,15 +356,36 @@ def check(frame, display="st7735", margin=4):
     if (frame.w, frame.h) != (w, h):
         problems.append("макет %dx%d, а %s это %dx%d" % (frame.w, frame.h, display, w, h))
 
-    for m in frame.marks:
-        # safe area и сетка 4 px — про блоки компоновки. Базовая линия текста
-        # внутри полосы может стоять на 3 px: это оптическая компенсация.
+    covers = [m for m in frame.marks if m["kind"] == "cover"]
+
+    def covered(m, idx):
+        """Элемент нарисован до непрозрачного слоя и полностью им закрыт.
+
+        Сравнение по порядку обязательно: слой скрывает только то, что уже
+        нарисовано. Элементы самого слоя лежат в тех же координатах, и без
+        этой проверки наложения внутри слоя проходили незамеченными.
+        """
+        return any(c["idx"] > idx and c["x"] <= m["x"] and c["y"] <= m["y"]
+                   and m["x"] + m["w"] <= c["x"] + c["w"]
+                   and m["y"] + m["h"] <= c["y"] + c["h"] for c in covers)
+
+    hidden = set()
+    for idx, m in enumerate(frame.marks):
+        if m["kind"] == "cover":
+            continue
+        if covered(m, idx):
+            hidden.add(idx)
+            continue
+        # safe area и сетка 4 px — про блоки компоновки и спрайты. Базовая
+        # линия текста внутри полосы может стоять на 3 px: это оптическая
+        # компенсация, а не нарушение сетки.
         left = 0 if m.get("strip") else margin
         right = w if m.get("strip") else w - margin
-        if m["kind"] == "block":
-            if m["x"] < left or m["y"] < margin:
+        if m["kind"] in ("block", "sprite"):
+            if (m["x"] < left or m["y"] < margin) and not m.get("optical"):
                 problems.append("%s в (%d,%d) заходит в safe area %d px"
                                 % (m["name"], m["x"], m["y"], margin))
+        if m["kind"] == "block":
             if not (m["x"] % 4 == 0 and m["y"] % 4 == 0
                     and m["w"] % 4 == 0 and m["h"] % 4 == 0):
                 problems.append("%s: (%d,%d) %dx%d — не кратнo 4"
@@ -314,7 +397,8 @@ def check(frame, display="st7735", margin=4):
             problems.append("%s (%dx%d) выходит за нижнее поле: низ %d"
                             % (m["name"], m["w"], m["h"], m["y"] + m["h"]))
 
-    texts = [m for m in frame.marks if m["kind"] == "text"]
+    texts = [m for idx, m in enumerate(frame.marks)
+             if m["kind"] == "text" and idx not in hidden]
     for i, a in enumerate(texts):
         for b in texts[i + 1:]:
             if (a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"]
