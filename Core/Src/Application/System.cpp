@@ -629,10 +629,14 @@ void Application::InitInput()
 	buttons[5].Init(SYSTEM_BTN_MENU, KEY_ESCAPE);
 	buttons[6].Init(SYSTEM_BTN_ALT, KEY_SPACE);
 
-	// Дублеры событий с помощью мыши
-	static ButtonDevice add_button[1]{};
+	// Дублеры событий с помощью мыши и WASD
+	static ButtonDevice add_button[5]{};
 
-	add_button[0].Init(SYSTEM_BTN_ENTER, KEY_MBUTTON);
+	add_button[0].Init(SYSTEM_BTN_UP, KEY_W);
+	add_button[1].Init(SYSTEM_BTN_DOWN, KEY_S);
+	add_button[2].Init(SYSTEM_BTN_LEFT, KEY_A);
+	add_button[3].Init(SYSTEM_BTN_RIGHT, KEY_D);
+	add_button[4].Init(SYSTEM_BTN_ENTER, KEY_MBUTTON);
 	//add_button[1].Init(SYSTEM_BTN_LET, KEY_LBUTTON);
 	//add_button[2].Init(SYSTEM_BTN_RIGHT, KEY_RBUTTON);
 
