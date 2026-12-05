@@ -24,7 +24,6 @@ if ("${PRESET_DEFINE_MACRO}" STREQUAL "__STM32__")
 	enable_language(ASM)
 
 	file(GLOB HW_COURCES
-		"Drivers/STM32F4xx_HAL_Driver/Src/*.c"
 		"Core/Src/*.cpp" "Core/Src/*.c"
 	)
 
@@ -56,10 +55,6 @@ if ("${PRESET_DEFINE_MACRO}" STREQUAL "__STM32__")
 	# ------------------------------------------------------------------------------
 	target_include_directories(${PROJECT_NAME} PUBLIC
 		Core/Inc
-		Drivers/CMSIS/Device/ST/STM32F4xx/Include
-		Drivers/CMSIS/Include
-		Drivers/STM32F4xx_HAL_Driver/Inc
-		Drivers/STM32F4xx_HAL_Driver/Inc/Legacy
 	)
 
 	# 5. Команда для автоматической генерации файлов прошивки (.bin и .hex) после сборки ELF
@@ -116,6 +111,14 @@ if(DEFINED ENV{LETO_PATH})
 	
 	if("${PRESET_DEFINE_MACRO}" STREQUAL "__STM32__")
         add_leto_library(LetoOS)
+
+		target_include_directories(${PROJECT_NAME} PUBLIC
+			Core/Inc
+			$ENV{LETO_PATH}/LetoOS/Drivers/CMSIS/Device/ST/STM32F4xx/Include
+			$ENV{LETO_PATH}/LetoOS/Drivers/CMSIS/Include
+			$ENV{LETO_PATH}/LetoOS/Drivers/STM32F4xx_HAL_Driver/Inc
+			$ENV{LETO_PATH}/LetoOS/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy
+		)
 	elseif(WIN32)
         add_leto_library(LetoOS COMPILE_DEFINITIONS LETO_OS_SHARED)
     elseif(UNIX)
