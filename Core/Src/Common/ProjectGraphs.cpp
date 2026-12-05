@@ -1,6 +1,6 @@
 #include <Common/ProjectGraphs.hpp>
 
-#include <SSD1306/SSD1306_Properties.hpp>
+#include <LetoOS/SSD1306/SSD1306_Properties.hpp>
 
 //Graph<float, 128> Linked_Nx_Graph(SSD1306_Height, 1.0);
 //Graph<float, 128> Linked_Ny_Graph(SSD1306_Height, 1.0);

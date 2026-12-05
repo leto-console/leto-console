@@ -8,16 +8,16 @@
 #ifndef INC_SETTINGS_PROJECT_SETTING_HPP_
 #define INC_SETTINGS_PROJECT_SETTING_HPP_
 
-#include <Storage/StoredDataCell.hpp>
-#include <Storage/Storage.hpp>
-#include <Storage/NamedSpace.hpp>
-#include <Storage/NamedDataCell.hpp>
+#include <LetoOS/Storage/StoredDataCell.hpp>
+#include <LetoOS/Storage/Storage.hpp>
+#include <LetoOS/Storage/NamedSpace.hpp>
+#include <LetoOS/Storage/NamedDataCell.hpp>
+#include <LetoOS/Time/DateTime.hpp>
 
 #include <Data/IDataCell.hpp>
 
 #include <cstdint>
 #include <Data/StaticText.hpp>
-#include <Time/DateTime.hpp>
 
 #include <LetoAPI_V1/Globals/LetoLanguage_V1.h>
 

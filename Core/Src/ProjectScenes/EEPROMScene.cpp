@@ -5,13 +5,14 @@
 #include <Input/EncoderEvent.hpp>
 
 #include <Graphics/DefaultFont.hpp>
-#include <SSD1306/SSD1306_Properties.hpp>
 
 #include <Data/StaticText.hpp>
 #include <DrawFunctions/DrawLine.hpp>
 #include <DrawFunctions/DrawText.hpp>
 
 #include <cstdio>
+
+#include <LetoOS/SSD1306/SSD1306_Properties.hpp>
 
 // Страница с информацией в EEPROM 
 class EEPROMReadScene : public IScene

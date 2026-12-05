@@ -8,18 +8,19 @@
 #ifndef INC_WEB_WEB_QUEUE_RX_TX_TASK_HPP_
 #define INC_WEB_WEB_QUEUE_RX_TX_TASK_HPP_
 
-#include <TaskHandler/PriorityTask.hpp>
-#include <LetoAPI_V1_System/Web/WebPacket.hpp>
+#include <LetoOS/TaskHandler/PriorityTask.hpp>
+#include <LetoOS/LetoAPI_V1_System/Web/WebPacket.hpp>
+
 #include <Time/Timer.hpp>
 
 #ifdef USE_HAL_DRIVER
 
-#include <HAL_include/HAL.hpp>
-#include <NRF24L01/nrf24l01.h>
+#include <LetoOS/HAL_include/HAL.hpp>
+#include <LetoOS/NRF24L01/nrf24l01.h>
 
 #elif defined(_WIN32)
 
-#include <UART/WinPipeUART.hpp>
+#include <LetoOS/UART/WinPipeUART.hpp>
 
 #endif
 

@@ -1,11 +1,12 @@
 #include "Web/WebQueueRxTxTask.hpp"
 
-#include <LetoAPI_V1_System/Web/WebPacketParser.hpp>
-#include <LetoAPI_V1_System/Web/WebManager.hpp>
-
 #include <ProjectSettings/ProjectSettings.hpp>
-#include <NRF24L01/NRF24L01_data.hpp>
-#include <VirtualConsole/VirtualConsole.hpp>
+
+#include <LetoOS/LetoAPI_V1_System/Web/WebPacketParser.hpp>
+#include <LetoOS/LetoAPI_V1_System/Web/WebManager.hpp>
+
+#include <LetoOS/NRF24L01/NRF24L01_data.hpp>
+#include <LetoOS/VirtualConsole/VirtualConsole.hpp>
 
 
 WebQueueRxTxTask::WebQueueRxTxTask(const StaticText32& name, uint32_t period_ms, uint8_t priority)

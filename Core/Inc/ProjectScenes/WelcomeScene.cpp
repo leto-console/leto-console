@@ -2,10 +2,11 @@
 
 #include "ProjectScenes/SceneID.hpp"
 #include <Graphics/DefaultFont.hpp>
-#include <Auth/AuthHandler.hpp>
 #include <DrawFunctions/DrawRectangle.hpp>
 #include <DrawFunctions/DrawText.hpp>
 #include <SceneManager/ISceneManager.hpp>
+
+#include <LetoOS/Auth/AuthHandler.hpp>
 
 WelcomeScene::WelcomeScene(ISceneManager* scene_manager) : CommonScene{scene_manager}
 {

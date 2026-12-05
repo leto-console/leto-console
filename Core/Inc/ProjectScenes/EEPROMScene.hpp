@@ -13,8 +13,8 @@
 #include <UI/Menu/Menu.hpp>
 
 #include <SceneManager/IScene.hpp>
-#include <EEPROM/EEPROM_24C.hpp>
 #include <SceneManager/ISceneBuilder.hpp>
+#include <LetoOS/EEPROM/EEPROM_24C.hpp>
 
 class EEPROMScene : public CommonMenuScene
 {

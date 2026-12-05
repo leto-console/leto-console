@@ -2,11 +2,12 @@
 #include "ProjectScenes/CreateCharInfo.hpp"
 #include <Input/SystemInputID.hpp>
 
-#include <TaskHandler/PriorityTaskSheduler.hpp>
-#include <Time/TimeUtils.hpp>
 #include <DrawFunctions/DrawText.hpp>
 
 #include <Graphics/DefaultFont.hpp>
+
+#include <LetoOS/TaskHandler/PriorityTaskSheduler.hpp>
+#include <LetoOS/Time/TimeUtils.hpp>
 
 
 #ifndef __STM32__
@@ -96,11 +97,13 @@ public:
 	void Loop() override { }
 };
 
-#include <Utils/random.hpp>
-#include <Time/DateTime.hpp>
-#include <Time/CurrentTimeCell.hpp>
+#include <LetoOS/Utils/random.hpp>
+#include <LetoOS/Time/DateTime.hpp>
+#include <LetoOS/Time/CurrentTimeCell.hpp>
+
+#include "Common/DateTimeSettingUI.hpp"
+
 #include <UI/Menu/Menu.hpp>
-#include <UI/DateTimeSettingUI.hpp>
 #include <UI/ValueSettingUI.hpp>
 #include <UI/ListSettingUI.hpp>
 #include <UI/SettingsContainer.hpp>
@@ -214,8 +217,8 @@ public:
 };
 
 
-#include <ExtDevice/UI/UI_ExtDeviceStatus.hpp>
-#include <SDCard/SDCard_ExtDevice.hpp>
+#include <LetoOS/ExtDevice/UI/UI_ExtDeviceStatus.hpp>
+#include <LetoOS/SDCard/SDCard_ExtDevice.hpp>
 
 class DevicesScene : public IScene
 {
@@ -254,7 +257,7 @@ public:
 	void Loop() override { }
 };
 
-#include <LetoAPI_V1_System/Web/WebDevicesList.hpp>
+#include <LetoOS/LetoAPI_V1_System/Web/WebDevicesList.hpp>
 
 class NearScene : public IScene
 {
@@ -292,9 +295,9 @@ public:
 	void Loop() override { }
 };
 
-#include <LetoAPI_V1_System/Web/WebManager.hpp>
-#include <LetoAPI_V1_System/Lobby/LobbyManager.hpp>
-#include <System/DeviceID.hpp>
+#include <LetoOS/LetoAPI_V1_System/Web/WebManager.hpp>
+#include <LetoOS/LetoAPI_V1_System/Lobby/LobbyManager.hpp>
+#include <LetoOS/System/DeviceID.hpp>
 
 #include <Data/StaticList.hpp>
 
@@ -586,7 +589,7 @@ public:
 	void Loop() override { }
 };
 
-#include <NRF24L01/NRF24L01_data.hpp>
+#include <LetoOS/NRF24L01/NRF24L01_data.hpp>
 #include <ProjectSettings/ProjectSettings.hpp>
 
 #define BYTE_TO_BINARY(byte)  \
@@ -1162,7 +1165,7 @@ public:
 
 #include <UI/CapacitySettingUI.hpp>
 #include <SceneManager/ISceneManager.hpp>
-#include <TaskHandler/PriorityTaskSheduler.hpp>
+#include <LetoOS/TaskHandler/PriorityTaskSheduler.hpp>
 
 class CapacitySettingScene : public IScene
 {
