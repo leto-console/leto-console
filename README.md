@@ -38,7 +38,7 @@
 </div>
 <br>
 
-**LETO** is a hobby project of a portable game console, inspired by:
+**LETO** is a portable game console, inspired by:
 - the *retro aesthetics* of the second half of the last century (sometimes of the first one as well)
 - the *spirit of the enthusiasts* who were creating genuinely brilliant things
 - the wish *to understand the `C++` language more deeply*
