@@ -5,10 +5,10 @@
 #include <Input/SystemInputID.hpp>
 
 #include <Input/ButtonEvent.hpp>
-#include <System/SystemSceneManager.hpp>
 #include <Time/Timer.hpp>
 
-#include <Bitmaps/Eyes.hpp>
+#include <LetoOS/Bitmaps/Eyes.hpp>
+#include <LetoOS/System/SystemSceneManager.hpp>
 
 #include <Data/StaticList.hpp>
 #include <DrawFunctions/DrawBitmap.hpp>

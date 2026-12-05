@@ -21,7 +21,11 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "project_includes.hpp"
+#include <LetoOS/NRF24L01/nrf24l01.h>
+#include <string.h>
+#include <cstdio>
+
+#include "Application/System.hpp"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -81,10 +85,11 @@ static void MX_RTC_Init(void);
 static void MX_SPI3_Init(void);
 static void MX_SPI1_Init(void);
 /* USER CODE BEGIN PFP */
-#include <UART/UART_printf_prototype.hpp>
-#include <UART/UART_console_init.hpp>
-#include <CommandHandler/CommandHandler.hpp>
-#include <LetoAPI_V1_System/Web/WebPacketParser.hpp>
+#include <LetoOS/UART/UART_printf_prototype.hpp>
+#include <LetoOS/UART/UART_console_init.hpp>
+#include <LetoOS/CommandHandler/CommandHandler.hpp>
+#include <LetoOS/LetoAPI_V1_System/Web/WebPacketParser.hpp>
+
 #include <LetoAPI_V1/Web/WebConnection.h>
 //#include <NRF24L01/nrf24l01.h>
 /* USER CODE END PFP */
@@ -128,7 +133,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 /* USER CODE END 0 */
 
 #include "ProjectSettings/ProjectSettings.hpp"
-#include <NRF24L01/NRF24L01_data.hpp>
+#include <LetoOS/NRF24L01/NRF24L01_data.hpp>
 
 /**
   * @brief  The application entry point.

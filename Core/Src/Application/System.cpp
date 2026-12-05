@@ -6,11 +6,9 @@
 
 #include "Application/System.hpp"
 
-#include <LetoAPI_V1_System/Make.hpp>
-
-#include <System/SystemSceneManager.hpp>
-
-#include <Time/TimeUtils.hpp>
+#include <LetoOS/LetoAPI_V1_System/Make.hpp>
+#include <LetoOS/System/SystemSceneManager.hpp>
+#include <LetoOS/Time/TimeUtils.hpp>
 
 #include <cinttypes>
 #include <Data/StaticText.hpp>
@@ -27,13 +25,14 @@ Application* SysInstance = nullptr;
 
 #ifdef __STM32__
 
-#include <HAL_include/HAL.hpp>
+#include <LetoOS/HAL_include/HAL.hpp>
+
 #include "main.h"
 
 #else
 
 #include <iostream>
-#include <Utils/FileConfig.hpp>
+#include <LetoOS/Utils/FileConfig.hpp>
 
 #endif
 
@@ -86,12 +85,12 @@ Application::~Application()
 
 // ----------------------------------------------------------------------------------------------------
 
-#include <CommandHandler/CommandHandler.hpp>
-#include <CommandHandler/ConsoleCommand.hpp>
-#include <TaskHandler/PriorityTaskSheduler.hpp>
-#include <Graphics/IDisplayTasks.hpp>
-#include <Input/UserInputTask.hpp>
-#include <GamesSupport/GameCenter.hpp>
+#include <LetoOS/CommandHandler/CommandHandler.hpp>
+#include <LetoOS/CommandHandler/ConsoleCommand.hpp>
+#include <LetoOS/TaskHandler/PriorityTaskSheduler.hpp>
+#include <LetoOS/GamesSupport/GameCenter.hpp>
+#include <LetoOS/Graphics/IDisplayTasks.hpp>
+#include <LetoOS/Input/UserInputTask.hpp>
 
 class PrintCommand : public ConsoleCommand
 {
@@ -187,7 +186,7 @@ public:
 	}
 };
 
-#include <NRF24L01/nrf24l01.h>
+#include <LetoOS/NRF24L01/nrf24l01.h>
 
 void PrintNRFInfo(UART_HandleTypeDef* huart)
 {
@@ -357,13 +356,13 @@ public:
 #include "ProjectSettings/ProjectSettings.hpp"
 
 #if defined (USE_HAL_DRIVER)
-#include <UART/UART_console_init.hpp>
+#include <LetoOS/UART/UART_console_init.hpp>
 #endif
 
-#include <Auth/AuthHandler.hpp>
-#include <Auth/AuthScene.hpp>
-#include <VirtualConsole/VirtualConsole.hpp>
-#include <System/SystemDisplay.hpp>
+#include <LetoOS/Auth/AuthHandler.hpp>
+#include <LetoOS/Auth/AuthScene.hpp>
+#include <LetoOS/VirtualConsole/VirtualConsole.hpp>
+#include <LetoOS/System/SystemDisplay.hpp>
 
 void Application::InitOnSystemModeChanged()
 {
@@ -406,33 +405,34 @@ void Application::InitOnSystemModeChanged()
 	}
 }
 
-#include <Time/DateTime.hpp>
 #include <DrawFunctions/DrawText.hpp>
 #include <Graphics/DefaultFont.hpp>
-#include <System/DebugMode.hpp>
-#include <VirtualConsole/VirtualConsole.hpp>
+
+#include <LetoOS/Time/DateTime.hpp>
+#include <LetoOS/System/DebugMode.hpp>
+#include <LetoOS/VirtualConsole/VirtualConsole.hpp>
 
 #ifndef USE_HAL_DRIVER
 
-#include <FatFs/low_level/ff_pc.hpp>
+#include <LetoOS/FatFs/low_level/ff_pc.hpp>
 
 #else
 
 #include <stdarg.h>
-#include <FatFs/low_level/ff.h>
-#include <SDCard/sdcard.h>
-#include <ST7735/low_level/ST7735.h>
+#include <LetoOS/FatFs/low_level/ff.h>
+#include <LetoOS/SDCard/sdcard.h>
+#include <LetoOS/ST7735/low_level/ST7735.h>
 
 #endif
 
-#include <FatFs/FatFsTest.hpp>
-#include <System/DeviceID.hpp>
-#include <System/SystemLanguage.hpp>
+#include <LetoOS/FatFs/FatFsTest.hpp>
+#include <LetoOS/System/DeviceID.hpp>
+#include <LetoOS/System/SystemLanguage.hpp>
 
 #include "ProjectScenes/SceneID.hpp"
 #include "Common/ProjectHandlers.h"
 
-#include <AppLoader/AppScene.hpp>
+#include <LetoOS/AppLoader/AppScene.hpp>
 
 void __TIM1_Handler()
 {
@@ -555,7 +555,7 @@ void Application::Init()
 #endif
 }
 
-#include <NRF24L01/NRF24L01_data.hpp>
+#include <LetoOS/NRF24L01/NRF24L01_data.hpp>
 
 bool Application::Loop()
 {
@@ -581,14 +581,13 @@ bool Application::GetRebootFlag() const
 	return rebootFlag;
 }
 
-#include <Input/Devices/DiscreteSignalDevice.hpp>
-#include <Input/Devices/ButtonDevice.hpp>
-#include <Input/Devices/EncoderDevice.hpp>
-#include <Input/Devices/UserInputDevice.hpp>
+#include <LetoOS/Input/Devices/DiscreteSignalDevice.hpp>
+#include <LetoOS/Input/Devices/ButtonDevice.hpp>
+#include <LetoOS/Input/Devices/EncoderDevice.hpp>
+#include <LetoOS/Input/Devices/UserInputDevice.hpp>
+#include <LetoOS/Input/KeyCodePC.hpp>
 
 #include <Input/SystemInputID.hpp>
-
-#include <Input/KeyCodePC.hpp>
 
 void Application::InitInput()
 {
@@ -678,9 +677,9 @@ void Application::InitInput()
 #endif
 }
 
-#include <SDCard/SDCard_ExtDevice.hpp>
-#include <ST7735/ST7735_ExtDevice.hpp>
-#include <NRF24L01/nRF24L01_ExtDevice.hpp>
+#include <LetoOS/SDCard/SDCard_ExtDevice.hpp>
+#include <LetoOS/ST7735/ST7735_ExtDevice.hpp>
+#include <LetoOS/NRF24L01/nRF24L01_ExtDevice.hpp>
 
 void Application::InitExtDev()
 {
@@ -709,7 +708,6 @@ void Application::InitExtDev()
 #include "ProjectScenes/SystemScene.hpp"
 #include "ProjectSettings/ProjectSettingsScene.hpp"
 #include "ProjectSettings/ProjectSettingsScene2.hpp"
-#include <GamesSupport/GameCenter.hpp>
 
 //#include <Battleship/Make.hpp>
 //#include <LifeGame/Make.hpp>
@@ -717,11 +715,12 @@ void Application::InitExtDev()
 //#include <TicTacToe/Make.hpp>
 //#include <Tanks/Make.hpp>
 
-#include <Auth/Account_EditScene.hpp>
-#include <Auth/Account_DeleteScene.hpp>
-#include <Auth/Account_SettingScene.hpp>
-#include <FatFs/FileManager.hpp>
-#include <AppLoader/AppScene.hpp>
+#include <LetoOS/Auth/Account_EditScene.hpp>
+#include <LetoOS/Auth/Account_DeleteScene.hpp>
+#include <LetoOS/Auth/Account_SettingScene.hpp>
+#include <LetoOS/FatFs/FileManager.hpp>
+#include <LetoOS/AppLoader/AppScene.hpp>
+#include <LetoOS/GamesSupport/GameCenter.hpp>
 
 void Application::InitUserScenes()
 {
@@ -772,7 +771,7 @@ void Application::InitUserScenes()
 
 #include "Common/ProjectGraphs.hpp"
 
-#include <NRF24L01/nRF24L01_ReadTask.hpp>
+#include <LetoOS/NRF24L01/nRF24L01_ReadTask.hpp>
 
 class ResearchEncoderTask : public PriorityTask
 {
@@ -798,7 +797,7 @@ public:
 
 };
 
-#include <System/SystemTestScene.hpp>
+#include <LetoOS/System/SystemTestScene.hpp>
 
 void Application::InitSystemScenes()
 {
@@ -833,9 +832,9 @@ void Application::InitSystemScenes()
 	SystemSceneManager::Instance().SwitchScene(SceneID::MAIN);
 }
 
-#include <Time/DateTimeServer.hpp>
-#include <FatFs/FatFsTask.hpp>
-#include <ExtDevice/ExtDeviceProcessor.hpp>
+#include <LetoOS/Time/DateTimeServer.hpp>
+#include <LetoOS/FatFs/FatFsTask.hpp>
+#include <LetoOS/ExtDevice/ExtDeviceProcessor.hpp>
 
 void Application::InitSystemTasks()
 {
@@ -859,10 +858,10 @@ void Application::InitSystemTasks()
 		extdev_proc->AddExtDevice(dev);
 }
 
-#include <Web/WebDevicesTask.hpp>
+#include <LetoOS/Web/WebDevicesTask.hpp>
 
-#include <LetoAPI_V1_System/Web/WebManager.hpp>
-#include <LetoAPI_V1_System/Lobby/LobbyTask.hpp>
+#include <LetoOS/LetoAPI_V1_System/Web/WebManager.hpp>
+#include <LetoOS/LetoAPI_V1_System/Lobby/LobbyTask.hpp>
 
 void Application::InitUserTasks()
 {

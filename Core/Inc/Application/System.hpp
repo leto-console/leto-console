@@ -8,34 +8,35 @@
 #define INC_APPLICATION_SYSTEM_HPP_
 
 #ifndef USE_HAL_DRIVER
-#	include <Utils/arg_parser.hpp>
+#	include <LetoOS/Utils/arg_parser.hpp>
 #endif
 
 #if defined(USE_HAL_DRIVER)
 #	if defined(USE_SSD1306)
-#		include <SSD1306/SSD1306_HalDisplay.hpp>
+#		include <LetoOS/SSD1306/SSD1306_HalDisplay.hpp>
 		using ApplicationDisplay = SSD1306_HalDisplay;
 #	elif defined(USE_ST7735)
-#		include <ST7735/ST7735_HalDisplay.hpp>
+#		include <LetoOS/ST7735/ST7735_HalDisplay.hpp>
 		using ApplicationDisplay = ST7735_HalDisplay;
 #	endif
 #elif defined(__WIN__)
-#	include <GraphicsPC/WinDisplay.hpp>
+#	include <LetoOS/GraphicsPC/WinDisplay.hpp>
 	using ApplicationDisplay = WinDisplay;
 #elif defined(__TERMUX__)
-#	include <GraphicsPC/HttpDisplay.hpp>
+#	include <LetoOS/GraphicsPC/HttpDisplay.hpp>
 	using ApplicationDisplay = HttpDisplay;
 #elif defined(__LINUX__)
-#	include <GraphicsPC/SDLDisplay.hpp>
+#	include <LetoOS/GraphicsPC/SDLDisplay.hpp>
 	using ApplicationDisplay = SDLDisplay;
 #endif
 
-#include <EEPROM/EEPROM_24C.hpp>
-#include <Input/Devices/UserInputDevice.hpp>
-#include <Storage/Storage.hpp>
-#include <System/SystemMode.hpp>
+#include <LetoOS/EEPROM/EEPROM_24C.hpp>
+#include <LetoOS/Input/Devices/UserInputDevice.hpp>
+#include <LetoOS/Storage/Storage.hpp>
+#include <LetoOS/System/SystemMode.hpp>
+#include <LetoOS/System/StackGuard.hpp>
+
 #include <Data/StaticList.hpp>
-#include <System/StackGuard.hpp>
 
 class Application
 {

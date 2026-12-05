@@ -8,7 +8,7 @@
 #include <UI/ButtonSettingUI.hpp>
 
 #include "ProjectSettings/ProjectSettings.hpp"
-#include <System/SystemSceneSettings.hpp>
+#include <LetoOS/System/SystemSceneSettings.hpp>
 
 #include <Data/StaticText.hpp>
 #include <Data/StaticList.hpp>
@@ -37,7 +37,7 @@ namespace Setting_2
 };
 
 #include <UI/Menu/DialogMenu.hpp>
-#include <System/SystemRestart.hpp>
+#include <LetoOS/System/SystemRestart.hpp>
 
 #include <cstdio>
 

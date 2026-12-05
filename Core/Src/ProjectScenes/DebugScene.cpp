@@ -3,9 +3,9 @@
 
 #include "Common/ProjectGraphs.hpp"
 
-#include <SSD1306/SSD1306_Properties.hpp>
+#include <LetoOS/SSD1306/SSD1306_Properties.hpp>
+#include <LetoOS/Utils/crc16.hpp>
 
-#include <Utils/crc16.hpp>
 #include "ProjectScenes/CreateCharInfo.hpp"
 
 #include <DrawFunctions/DrawText.hpp>

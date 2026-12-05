@@ -5,16 +5,16 @@
 #include <Input/ButtonEvent.hpp>
 #include <Time/Timer.hpp>
 
-#include <Bitmaps/Eyes.hpp>
+#include <LetoOS/Bitmaps/Eyes.hpp>
+#include <LetoOS/Auth/AuthHandler.hpp>
+#include <LetoOS/System/SystemMode.hpp>
 
 #include <Data/StaticList.hpp>
 #include <DrawFunctions/DrawBitmap.hpp>
-#include <Auth/AuthHandler.hpp>
 #include <SceneManager/ISceneManager.hpp>
 
 // ====================================================================================================
 
-#include <System/SystemMode.hpp>
 #include <Data/LangText.hpp>
 
 struct MainMenuDef

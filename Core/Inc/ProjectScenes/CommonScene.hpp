@@ -14,9 +14,10 @@
 #include "ProjectScenes/SceneID.hpp"
 
 #include "ProjectSettings/ProjectSettings.hpp"
-#include <Utils/random.hpp>
 #include <Time/Timer.hpp>
 #include <Data/StaticList.hpp>
+
+#include <LetoOS/Utils/random.hpp>
 
 class CommonScene : public IScene
 {
