@@ -48,7 +48,7 @@ static void DrawAlphabetPage(LetoScreen_V1* leto_screen, const char* (&lines)[3]
 	leto::graphics::DrawString(leto_screen, p, lines[2], nullptr, back, main, {1, 1}); p.y += 10;
 }
 
-#include <UI/Base/TestUI.hpp>
+#include <LetoUI/Base/TestUI.hpp>
 
 DebugScene::DebugScene(ISceneManager *scene_manager) : CommonScene{scene_manager}
 {
