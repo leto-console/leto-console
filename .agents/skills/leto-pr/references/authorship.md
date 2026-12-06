@@ -1,47 +1,72 @@
 # Автор коммитов
 
-Инвариант (см. `AGENTS.md`): автор — владелец токена, которым пушите. Не тот,
-кто в `git log`.
+Инвариант (см. `AGENTS.md`): автор — владелец токена, которым пушите. Не тот, кто в
+`git log`, и не конкретный аккаунт из этого файла.
+
+Агентов несколько, токены у них разные, владелец может смениться. Поэтому автор
+определяется на месте из самого токена, и в правилах нет ничьих логинов.
 
 ## Почему это ломается
 
 В истории четырёх репозиториев лежат разные личности:
 
 ```
-leto-console:   rtimur-ai <rtimurai@gmail.com>        -> rtimur-ai
-LetoAPI:        Timur <lollipopnote8@gmail.com>       -> TimurRahimov
-прошлые сессии: openhands <openhands@all-hands.dev>   -> НЕ ПРИВЯЗАН
+владелец токена <...@...>              -> привязан к своему аккаунту
+автор из прошлой сессии <...@...>      -> другой аккаунт
+openhands <openhands@all-hands.dev>    -> НЕ ПРИВЯЗАН
 ```
 
-`git config` клона может быть уже выставлен на `Timur` из прошлой работы, а
-`git log -1 --format='%an <%ae>'` выглядит как готовый ответ. Скопировав его,
-агент привязывает PR к чужому аккаунту: PR создан `rtimur-ai`, а в авторах
-коммитов `TimurRahimov`. Это замечают на ревью, и приходится переделывать.
+`git config` клона может быть выставлен на прошлого агента или автора прошлой
+сессии, а `git log -1 --format='%an <%ae>'` выглядит как готовый ответ. Скопировав
+его, агент привязывает PR к чужому аккаунту: PR от одного, коммиты от другого.
+`ctx_lint.py` такую подмену не ловит — он падает только на сервисных авторах.
 
-## Источник истины
+Обратная ошибка — вписать владельца токена в правило. Правило переживёт смену
+владельца и начнёт привязывать коммиты к прежнему аккаунту. Оба случая лечатся
+одним: логин берётся из токена.
+
+## Определение автора
+
+Логин — у владельца токена:
 
 ```sh
-gh api user --jq '.login + " | " + (.id|tostring)'
+me=$(gh api user --jq .login)
 ```
 
-Для `GH_PROJECTS_TOKEN` в `leto-console/*` — `rtimur-ai`, почта
-`rtimurai@gmail.com`. Почта именно эта: она привязана к аккаунту, поэтому
-коммит получает `author.login = rtimur-ai`.
+Почта — любая, которую GitHub уже привязывает к этому логину в этом репозитории:
 
 ```sh
-git config user.name "rtimur-ai"
-git config user.email "rtimurai@gmail.com"
+email=$(gh api "repos/<org>/<repo>/commits?per_page=100" \
+  --jq "[.[]|select(.author.login==\"$me\")|.commit.author.email]|unique|first")
+git config user.name "$me"
+git config user.email "$email"
 ```
+
+Почта берётся из коммитов, которые GitHub уже сопоставил с аккаунтом. Совпадёт
+логин — совпадёт и автор, без угадывания адреса.
+
+Если у владельца токена в репозитории нет ни одного коммита, `email` будет пустым.
+Тогда noreply-адрес — он тоже привязывается к аккаунту:
+
+```sh
+id=$(gh api user --jq .id)
+git config user.email "${id}+${me}@users.noreply.github.com"
+```
+
+`gh api user/emails` не подходит: нужен scope `user`, а у токенов автоматизации его
+обычно нет — ответ `404`.
 
 ## Проверка после пуша
+
+Единственный критерий — `author.login` коммита равен владельцу токена:
 
 ```sh
 gh api repos/<org>/<repo>/pulls/<n>/commits \
   --jq '.[]|"\(.commit.author.name) <\(.commit.author.email)> -> \(.author.login // "НЕ ПРИВЯЗАН")"'
 ```
 
-Ожидаемо: `rtimur-ai <rtimurai@gmail.com> -> rtimur-ai`. `TimurRahimov` или
-`НЕ ПРИВЯЗАН` — ошибка.
+Сравнивать с `$me`, а не с литералом из документации. `НЕ ПРИВЯЗАН` или другой
+логин — ошибка.
 
 ## Исправление
 
@@ -54,9 +79,9 @@ git commit --amend --no-edit --reset-author
 
 ## `stale info` при force-with-lease
 
-По HTTPS локальный remote-tracking ref часто устарел, и `--force-with-lease`
-падает с `(stale info)` даже когда никто ничего не пушил. Надёжнее взять SHA
-прямо из удалённого репозитория:
+По HTTPS локальный remote-tracking ref часто устарел, и `--force-with-lease` падает
+с `(stale info)` даже когда никто ничего не пушил. Надёжнее взять SHA прямо из
+удалённого репозитория:
 
 ```sh
 old=$(git ls-remote "https://x-access-token:${GH_PROJECTS_TOKEN}@github.com/<org>/<repo>.git" \
