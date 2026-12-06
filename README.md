@@ -8,7 +8,7 @@
 
 [![Hardware](https://img.shields.io/badge/STM32F411%20%C2%B7%20F401-ST7735%20%C2%B7%20SSD1306-orange)](leto-console.ioc)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue?logo=cplusplus&logoColor=white)](CMakeLists.txt)
-[![CMake](https://img.shields.io/badge/CMake-3.20%2B-064F8C?logo=cmake&logoColor=white)](CMakePresets.json)
+[![CMake](https://img.shields.io/badge/CMake-3.21%2B-064F8C?logo=cmake&logoColor=white)](CMakePresets.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![CI](https://github.com/leto-console/leto-console/actions/workflows/build.yml/badge.svg)](https://github.com/leto-console/leto-console/actions/workflows/build.yml)
 
@@ -65,8 +65,8 @@ modified, broken, fixed, and so on.
   and the versioned API of `LetoAPI`.
 - **Wireless multiplayer** — a radio module with configurable channels and ready-made
   high-level data routing.
-- **CI builds** — GitHub Actions builds the software both for the STM32 target platform and for
-  Windows debugging, publishing ready-to-use artifacts.
+- **CI builds** — GitHub Actions builds the software for the STM32 target platform, for
+  Windows and for the Linux / macOS emulators, publishing ready-to-use artifacts.
 
 <div align="right">
 
@@ -134,11 +134,16 @@ cmake --build --preset win-st7735-debug -j
 
 The following presets are available for `leto-console`:
 
-| Preset family | Purpose |
-| --- | --- |
-| • `win-st7735-debug` <br>• `win-st7735-release` <br>• `win-ssd1306-debug` | the emulator on Windows (MSVC) |
-| • `stm32f411xe-st7735-debug` <br>• `stm32f401xc-ssd1306-debug` <br>• `stm32f401xc-st7735-debug` | STM32F4 firmware |
-| • `linux-st7735-debug` | the emulator on Linux (GCC) |
+| Preset family | Platform | Purpose |
+| --- | --- | --- |
+| • `win-st7735-debug` <br>• `win-st7735-release` <br>• `win-ssd1306-debug` | Windows | the emulator on Windows (MSVC) |
+| • `macos-st7735-debug` | macOS (arm64) | the emulator on macOS (Apple Clang) |
+| • `linux-st7735-debug` | Linux | the emulator on Linux (GCC) |
+| • `stm32f411xe-st7735-debug` <br>• `stm32f401xc-ssd1306-debug` <br>• `stm32f401xc-st7735-debug` | any (cross-compiled) | STM32F4 firmware |
+
+`win-*` and `macos-*` are hidden on other hosts by a `condition` in `CMakePresets.json`;
+`linux-*` and `stm32-*` are visible everywhere. The list for the current machine is what
+`cmake --list-presets` reports.
 
 ### Running the emulator
 
