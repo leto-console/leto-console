@@ -434,6 +434,8 @@ void Application::InitOnSystemModeChanged()
 
 #include <LetoOS/AppLoader/AppScene.hpp>
 
+#include "Graphics/Fonts/InitFonts.hpp"
+
 void __TIM1_Handler()
 {
 	if (!SysInstance) return;
@@ -454,6 +456,7 @@ void Application::Init()
 	DisplayStackGuard = &display_guard;
 	
 	InitExtDev();
+	InitFonts();
 
 #ifndef USE_HAL_DRIVER
 	fatfs_image_initialize(arg_parser.FindArg("--client") ? "client.img" : "server.img");
