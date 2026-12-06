@@ -1,6 +1,6 @@
 ---
 name: leto-build
-description: Собрать LETO — всю цепочку LetoAPI → LetoCore → LetoOS → leto-console или один репозиторий нужным пресетом. Использовать при сборке, при ошибке конфигурации/линковки, при добавлении зависимости, при вопросах про пресеты, LETO_PATH, SDL2, toolchain.
+description: Собрать LETO — цепочку LetoAPI → LetoCore → LetoOS → leto-console, библиотеку LetoUI или один репозиторий нужным пресетом. Использовать при сборке, при ошибке конфигурации/линковки, при добавлении зависимости, при вопросах про пресеты, LETO_PATH, SDL2, toolchain.
 ---
 
 # Сборка
@@ -39,14 +39,14 @@ cmake --preset <пресет-хоста>
 Список спрашивать у CMake, а не читать манифест самому:
 
 ```sh
-for repo in LetoAPI LetoCore LetoOS leto-console; do
+for repo in LetoAPI LetoCore LetoUI LetoOS leto-console; do
     echo "== $repo"; ( cd "$LETO_PATH/$repo" && cmake --list-presets )
 done
 ```
 
 Ориентиры: прошивка — `stm32f401xc-*`/`stm32f411xe-*`, ПК — `win-*`, `linux-*`,
 `macos-*`. macOS собирается по ветке `__LINUX__` (Unix-бэкенд), см. ADR 0003:
-пресет `macos-*` есть во всех пяти репозиториях, включая игры.
+пресет `macos-*` есть во всех шести репозиториях, включая игры.
 
 ## Инкрементально
 
@@ -57,6 +57,13 @@ cmake --build build/linux-debug -j
 ```
 
 `--preset` вызывает переконфигурацию: для одной правки это лишние секунды и шум.
+
+`LetoUI` — соседняя библиотека интерфейса, а не звено цепочки: `leto-console`
+подключает её только в ветке интеграции UI, поэтому `leto-check` её пока не собирает.
+Свои пресеты называются иначе — `stm32f401xc-debug`, `stm32f411xe-debug`, `win-debug`,
+`win-release`, `linux-debug`, `macos-debug` — и спрашиваются тем же
+`cmake --list-presets`. Собирается против `Common/<preset>` как `STATIC` (на `WIN32`
+с `LETO_PATH` — `.dll`), поэтому сначала нужны артефакты `LetoAPI` и `LetoCore`.
 
 ## Проверки после сборки
 

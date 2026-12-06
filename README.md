@@ -63,6 +63,8 @@ modified, broken, fixed, and so on.
   system / debug scenes and settings pages.
 - **Games as external modules** — applications are loaded on the fly through the ABI
   and the versioned API of `LetoAPI`.
+- **Reusable UI layer** — object tree, containers, buttons, labels and input catchers
+  live in the separate `LetoUI` library.
 - **Wireless multiplayer** — a radio module with configurable channels and ready-made
   high-level data routing.
 - **CI builds** — GitHub Actions builds the software for the STM32 target platform, for
@@ -187,7 +189,19 @@ Planned for version 1.0:
 
 </div>
 
-🚧 This section is in progress. A detailed description of the system will be available later.
+The source is split into independent clones that have to sit side by side in one
+`LETO_PATH` folder (there are no submodules):
+
+| Repository | Role |
+| --- | --- |
+| [`LetoAPI`](https://github.com/leto-console/LetoAPI) | the frozen C ABI shared by the console and the games |
+| [`LetoCore`](https://github.com/leto-console/LetoCore) | the engine: rendering, scenes, game infrastructure |
+| [`LetoUI`](https://github.com/leto-console/LetoUI) | the interface layer: `UI_Object`, containers, buttons, labels, input catchers |
+| [`LetoOS`](https://github.com/leto-console/LetoOS) | the system layer: `AppLoader`, `SystemSceneManager`, the display |
+| [`leto-console`](https://github.com/leto-console/leto-console) | the entry point: `main()` and scene registration |
+
+🚧 A detailed description of the system is still in progress. Design notes live in
+`docs/UI`, decisions in `docs/adr`, and agent-facing rules in `AGENTS.md`.
 
 <div align="right">
 
