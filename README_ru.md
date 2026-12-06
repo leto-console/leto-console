@@ -8,7 +8,7 @@
 
 [![Hardware](https://img.shields.io/badge/STM32F411%20%C2%B7%20F401-ST7735%20%C2%B7%20SSD1306-orange)](leto-console.ioc)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue?logo=cplusplus&logoColor=white)](CMakeLists.txt)
-[![CMake](https://img.shields.io/badge/CMake-3.20%2B-064F8C?logo=cmake&logoColor=white)](CMakePresets.json)
+[![CMake](https://img.shields.io/badge/CMake-3.21%2B-064F8C?logo=cmake&logoColor=white)](CMakePresets.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![CI](https://github.com/leto-console/leto-console/actions/workflows/build.yml/badge.svg)](https://github.com/leto-console/leto-console/actions/workflows/build.yml)
 
@@ -63,8 +63,8 @@
 - **Игры как внешние модули** — приложения подгружаются на лету через ABI и версионируемое API из `LetoAPI`.
 - **Беспроводной мультиплеер** — радиомодуль с настраиваемыми каналами и
   готовая высокоуровневая маршрутизация данных.
-- **CI-сборка** — GitHub Actions собирает ПО и для целевой платформы STM32, и
-  для отладки под Windows, публикуя готовые к использованию артефакты.
+- **CI-сборка** — GitHub Actions собирает ПО для целевой платформы STM32, для Windows
+  и для эмуляторов Linux / macOS, публикуя готовые к использованию артефакты.
 
 <div align="right">
 
@@ -130,11 +130,16 @@ cmake --build --preset win-st7735-debug -j
 
 Для `leto-console` доступны следующие пресеты:
 
-| Семейство пресетов | Предназначение |
-| --- | --- |
-| • `win-st7735-debug` <br>• `win-st7735-release` <br>• `win-ssd1306-debug` | эмулятор на Windows (MSVC) |
-| • `stm32f411xe-st7735-debug` <br>• `stm32f401xc-ssd1306-debug` <br>• `stm32f401xc-st7735-debug` | прошивка STM32F4 |
-| • `linux-st7735-debug` | эмулятор на Linux (GCC) |
+| Семейство пресетов | Платформа | Предназначение |
+| --- | --- | --- |
+| • `win-st7735-debug` <br>• `win-st7735-release` <br>• `win-ssd1306-debug` | Windows | эмулятор на Windows (MSVC) |
+| • `macos-st7735-debug` | macOS (arm64) | эмулятор на macOS (Apple Clang) |
+| • `linux-st7735-debug` | Linux | эмулятор на Linux (GCC) |
+| • `stm32f411xe-st7735-debug` <br>• `stm32f401xc-ssd1306-debug` <br>• `stm32f401xc-st7735-debug` | любой (кросс-сборка) | прошивка STM32F4 |
+
+`win-*` и `macos-*` скрыты на остальных хостах через `condition` в `CMakePresets.json`,
+а `linux-*` и `stm32-*` видны везде. Список для текущей машины отдаёт
+`cmake --list-presets`.
 
 ### Запуск эмулятора
 
