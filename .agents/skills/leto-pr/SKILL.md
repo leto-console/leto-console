@@ -9,11 +9,12 @@ description: Провести изменение LETO по процессу ре
 
 - Ветка от свежего `origin/main` (`leto-sync`), имя `<номер-issue>-<краткий-слаг>`.
 - В `main` не пушить. PR — только по явной команде.
-- Перед первым коммитом выставить автора-человека. В клоне может лежать
-  `user.email=openhands` из прошлой сессии, и тогда PR связывается с ботом:
-  `git config user.name <имя>` и `git config user.email <почта>`. Уже сделанный
-  коммит правится `git commit --amend --reset-author`. В `leto-console` это ловит
-  `ctx_lint.py` — падает только на сервисных авторах (`openhands`, Agent Canvas).
+- Перед первым коммитом выставить автора. В клоне может лежать `user.email=openhands`
+  из прошлой сессии, и PR свяжется с ботом. Автор — владелец токена, **не** тот, кто
+  в `git log` (`TimurRahimov`): иначе PR привязан к чужому аккаунту. Источник истины —
+  `gh api user --jq .login` (`GH_PROJECTS_TOKEN` → `rtimur-ai`). Уже сделанный коммит —
+  `git commit --amend --no-edit --reset-author`; `ctx_lint.py` ловит сервисных авторов.
+  Проверка после пуша, почта, `stale info` при `--force-with-lease` — `references/authorship.md`.
 - Заголовок коммита: `<префикс>: <что сделано>`, императив, без точки, по-английски.
   Тело — по-русски, после пустой строки: «почему».
   Префиксы: `feature:` `fix:` `docs:` `refactor:` `test:` `build:` `ci:` `chore:`
