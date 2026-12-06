@@ -1,16 +1,19 @@
 chmod +x ./LetoAPI/scripts/setup.sh
 chmod +x ./LetoCore/scripts/setup.sh
+chmod +x ./LetoUI/scripts/setup.sh
 chmod +x ./LetoOS/scripts/setup.sh
 chmod +x ./leto-console/scripts/setup.sh
 
 chmod +x ./LetoAPI/scripts/preset_setup.sh
 chmod +x ./LetoCore/scripts/preset_setup.sh
+chmod +x ./LetoUI/scripts/preset_setup.sh
 chmod +x ./LetoOS/scripts/preset_setup.sh
 chmod +x ./leto-console/preset_setup/setup.sh
 
 set -e
 ./LetoAPI/scripts/setup.sh
 ./LetoCore/scripts/setup.sh
+./LetoUI/scripts/setup.sh
 ./LetoOS/scripts/setup.sh
 ./leto-console/scripts/setup.sh
 
