@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -e
 
 if [ -z "${LETO_PATH}" ]; then
     echo "[ERROR] Переменная окружения LETO_PATH не задана."
@@ -9,7 +10,7 @@ fi
 echo "[$1] Собираем конфигурацию $2"
 
 (
-    cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+    cd "$(dirname "$0")/.." || exit 1
 
     cmake --preset "$2"
     cmake --build --preset "$2" -j
