@@ -13,6 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import calc  # noqa: E402
 import overlays  # noqa: E402
 import screens  # noqa: E402
 from leto_ui import check  # noqa: E402
@@ -26,6 +27,8 @@ SPECS = [
     ("screen-panel", overlays.screen_panel),
     ("screen-toast", overlays.toast_band),
     ("screen-toast-card", overlays.toast_card),
+    ("calc-input", calc.screen_input),
+    ("calc-result", calc.screen_result),
 ]
 
 
