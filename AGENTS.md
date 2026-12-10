@@ -25,8 +25,8 @@
 - `LetoCore` не подключает заголовки `LetoOS`. `SystemSceneManager` объявлен в
   `LetoOS/include/System/`; заголовки, которым нужен системный слой, лежат в `LetoOS/include`.
 - `LetoUI` (пространство имён `LetoNewUI`) зависит только от `LetoAPI` и `LetoCore`,
-  `LetoOS` в неё не попадает. Приложение линкует только `LetoAPI` и `LetoCore`:
-  системные части остаются в `LetoOS`, интерфейс — в `LetoUI`.
+  `LetoOS` в неё не попадает. Приложение линкует `LetoAPI`, `LetoCore` и `LetoUI`:
+  интерфейс — в `LetoUI`, системные части остаются в `LetoOS`.
 - `LetoAPI` — замороженный ABI. Несовместимое изменение оформляется как новая
   версия (`V2`), а не правкой `V1`. Любая правка — через скилл `leto-abi`.
 - `LetoAPI`, `LetoCore`, `LetoUI` и `LetoOS` собираются как `STATIC` на всех

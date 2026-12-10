@@ -21,8 +21,8 @@ cmake --preset <linux-пресет> && cmake --build "build/<linux-пресет>
 
 ## Обязательные условия
 
-- Игра линкует только `LetoAPI` + `LetoCore`; `LetoOS` и `LetoUI` в игру не попадают,
-  интерфейс в игре строится поверх `LetoAPI`.
+- Игра линкует `LetoAPI`, `LetoCore` и `LetoUI`; `LetoOS` в игру не попадает,
+  интерфейс в игре строится на `LetoUI`.
 - `-fno-gnu-unique` должен попасть в финальный `.so` (в пресетах `linux-base`):
   иначе `dlclose` не выгружает игру, glibc держит DSO замапленным из-за `STB_GNU_UNIQUE`.
 - Доступ к состоянию хоста — только через `leto_api_v1` (например,
