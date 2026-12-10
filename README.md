@@ -63,6 +63,8 @@ modified, broken, fixed, and so on.
   system / debug scenes and settings pages.
 - **Games as external modules** — applications are loaded on the fly through the ABI
   and the versioned API of `LetoAPI`.
+- **Reusable UI layer** — object tree, containers, buttons, labels and input catchers
+  live in the separate `LetoUI` library.
 - **Wireless multiplayer** — a radio module with configurable channels and ready-made
   high-level data routing.
 - **CI builds** — GitHub Actions builds the software for the STM32 target platform, for

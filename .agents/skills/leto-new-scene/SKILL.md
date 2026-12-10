@@ -7,7 +7,8 @@ description: Добавить новый экран/сцену в прошивк
 
 Сцены живут в `Core/Inc/ProjectScenes` и `Core/Src/ProjectScenes`. Интерфейс — `IScene`
 из `LetoCore` (`SceneManager/IScene.hpp`). Системный менеджер — `SystemSceneManager`
-из `LetoOS/include/System/`.
+из `LetoOS/include/System/`. Элементы интерфейса внутри сцены собираются из
+`LetoUI` (`UI_Object`, `UI_Container`, `UI_Label`), а не рисуются вручную.
 
 ## Шаги
 
@@ -28,8 +29,9 @@ description: Добавить новый экран/сцену в прошивк
 ## Инварианты
 
 - Сцена консоли — это `leto-console`, не `LetoCore` и не `LetoOS`. Общая логика
-  для игр идёт в `LetoCore`, системная — в `LetoOS`.
-- В играх доступно только `LetoAPI`; заголовки `LetoOS` из `LetoCore` не подключаются.
+  для игр идёт в `LetoCore`, системная — в `LetoOS`, интерфейс — в `LetoUI`.
+- В играх доступно только `LetoAPI`; заголовки `LetoOS` и `LetoUI` из `LetoCore` не
+  подключаются — игра собирает интерфейс сама поверх `LetoAPI`.
 
 ## Проверка
 

@@ -9,12 +9,13 @@ description: Прогнать проверки LETO перед коммитом 
 
 ```sh
 ./scripts/leto-check.sh          # затронутые репозитории: configure+build+ctest
-./scripts/leto-check.sh --full   # все четыре + nm-проверка выгрузки .so
+./scripts/leto-check.sh --full   # вся цепочка + nm-проверка выгрузки .so
 ```
 
 ## Что внутри
 
-1. `leto-sync`-инвариант: сборка идёт по цепочке `LetoAPI → LetoCore → LetoOS → leto-console`.
+1. `leto-sync`-инвариант: сборка идёт по цепочке `LetoAPI → LetoCore → LetoOS → leto-console`;
+   `LetoUI` в неё не входит, пока её не подключит `leto-console`.
 2. Пресет и наличие тестов скрипт не хранит: пресет хоста берётся из
    `cmake --list-presets` (`linux-*` или `macos-*` по `uname -s`), `ctest`
    запускается, если в каталоге сборки есть `CTestTestfile.cmake`.
