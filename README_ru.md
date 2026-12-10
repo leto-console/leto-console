@@ -185,19 +185,7 @@ leto-console.exe --user 0 --game %LETO_PATH%Apps\win-debug\Battleship\Battleship
 
 </div>
 
-Исходники разложены по независимым клонам, которые должны лежать рядом в одной папке `LETO_PATH`
-(подмодулей нет):
-
-| Репозиторий | Роль |
-| --- | --- |
-| [`LetoAPI`](https://github.com/leto-console/LetoAPI) | замороженный C ABI, общий для консоли и игр |
-| [`LetoCore`](https://github.com/leto-console/LetoCore) | движок: отрисовка, сцены, инфраструктура игр |
-| [`LetoUI`](https://github.com/leto-console/LetoUI) | слой интерфейса: `UI_Object`, контейнеры, кнопки, метки, перехватчики ввода |
-| [`LetoOS`](https://github.com/leto-console/LetoOS) | системный слой: `AppLoader`, `SystemSceneManager`, дисплей |
-| [`leto-console`](https://github.com/leto-console/leto-console) | точка входа: `main()` и регистрация сцен |
-
-🚧 Подробное описание системы всё ещё в разработке. Заметки по дизайну — в `docs/UI`,
-решения — в `docs/adr`, правила для агентов — в `AGENTS.md`.
+🚧 Раздел находится в разработке. Подробное описание системы будет доступно позже.
 
 <div align="right">
 

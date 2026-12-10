@@ -189,19 +189,7 @@ Planned for version 1.0:
 
 </div>
 
-The source is split into independent clones that have to sit side by side in one
-`LETO_PATH` folder (there are no submodules):
-
-| Repository | Role |
-| --- | --- |
-| [`LetoAPI`](https://github.com/leto-console/LetoAPI) | the frozen C ABI shared by the console and the games |
-| [`LetoCore`](https://github.com/leto-console/LetoCore) | the engine: rendering, scenes, game infrastructure |
-| [`LetoUI`](https://github.com/leto-console/LetoUI) | the interface layer: `UI_Object`, containers, buttons, labels, input catchers |
-| [`LetoOS`](https://github.com/leto-console/LetoOS) | the system layer: `AppLoader`, `SystemSceneManager`, the display |
-| [`leto-console`](https://github.com/leto-console/leto-console) | the entry point: `main()` and scene registration |
-
-🚧 A detailed description of the system is still in progress. Design notes live in
-`docs/UI`, decisions in `docs/adr`, and agent-facing rules in `AGENTS.md`.
+🚧 This section is in progress. A detailed description of the system will be available later.
 
 <div align="right">
 
