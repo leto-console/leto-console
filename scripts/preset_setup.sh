@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 if [ -z "${LETO_PATH}" ]; then
     echo "[ERROR] Переменная окружения LETO_PATH не задана."
