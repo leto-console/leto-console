@@ -10,7 +10,7 @@
 
 #include "ProjectScenes/CommonScene.hpp"
 #include <UI/Menu/ParamMenu.hpp>
-#include <UI/SettingsContainer.hpp>
+#include <LetoUI/Settings/SettingsContainer.hpp>
 #include <SceneManager/ISceneBuilder.hpp>
 
 class ProjectSettingsScene2 : public CommonScene

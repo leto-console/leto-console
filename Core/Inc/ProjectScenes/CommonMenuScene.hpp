@@ -16,8 +16,10 @@
 
 #include <Input/EncoderEvent.hpp>
 #include <Data/StaticText.hpp>
-#include <DrawFunctions/DrawText.hpp>
+
 #include <SceneManager/ISceneManager.hpp>
+
+#include <LetoFunctions/Draw.hpp>
 
 class CommonMenuScene : public CommonScene
 {
@@ -45,7 +47,8 @@ public:
 			currentSubScene->MainDraw(screen);
 		else
 		{
-			if (!title.Empty()) DrawFunctions::DrawString(screen, {0, 0}, title);
+			if (!title.Empty()) 
+				leto::graphics::DrawString(IScreen::ToHandle(&screen), {}, title);
 			menu.Draw(screen);
 		}
 

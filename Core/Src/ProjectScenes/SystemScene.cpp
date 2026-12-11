@@ -104,10 +104,10 @@ public:
 #include "Common/DateTimeSettingUI.hpp"
 
 #include <UI/Menu/Menu.hpp>
-#include <UI/ValueSettingUI.hpp>
-#include <UI/ListSettingUI.hpp>
-#include <UI/SettingsContainer.hpp>
-#include <UI/ButtonSettingUI.hpp>
+#include <LetoUI/Settings/ValueSettingUI.hpp>
+#include <LetoUI/Settings/ListSettingUI.hpp>
+#include <LetoUI/Settings/SettingsContainer.hpp>
+#include <LetoUI/Settings/ButtonSettingUI.hpp>
 
 
 class TimeScene : public IScene
@@ -1163,7 +1163,7 @@ public:
 //	}
 //};
 
-#include <UI/CapacitySettingUI.hpp>
+#include <LetoUI/Settings/CapacitySettingUI.hpp>
 #include <SceneManager/ISceneManager.hpp>
 #include <LetoOS/TaskHandler/PriorityTaskSheduler.hpp>
 

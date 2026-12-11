@@ -34,6 +34,7 @@ static constexpr MainMenuDef menu_def[]
 	{ {"EEPROM"},											SceneID::EEPROM, (int) SystemMode::USER },
 	{ {"FILES", 	{ Translation::RUS("ФАЙЛЫ") }},			SceneID::FILE_MANAGER },
 	{ {"DEBUG"},											SceneID::DEBUG_SCENE },
+	{ {"UI_TEST",	{ Translation::RUS("ТЕСТ UI") }},		SceneID::NEW_UI_TEST },
 };
 
 static constexpr LangText<2> txt_EXIT		{ "EXIT", 		{ Translation::RUS("ВЫЙТИ") } };
@@ -68,7 +69,7 @@ MainScene::MainScene(ISceneManager* scene_manager) : CommonScene{scene_manager}
 	exit_question.AppendMenuItem(txt_ABSOLUT.Text(), true);
 	exit_question.AppendMenuItem(txt_NO.Text(), false);
 	exit_question.AppendMenuItem(txt_IDN.Text(), false);
-	exit_question.SetPosition({64, 0});
+	exit_question.SetPosition({80, 10});
 	exit_question.Disable();
 
 	AddObject(&exit_question);

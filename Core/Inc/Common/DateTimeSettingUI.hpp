@@ -7,7 +7,7 @@
 #ifndef INC_UI_DATE_TIME_SETTING_UI_HPP_
 #define INC_UI_DATE_TIME_SETTING_UI_HPP_
 
-#include <UI/ISettingUI.hpp>
+#include <LetoUI/Settings/ISettingUI.hpp>
 #include <Data/IDataCell.hpp>
 #include <Data/StaticText.hpp>
 #include <LetoOS/Time/DateTime.hpp>
@@ -81,9 +81,11 @@ public:
 	}
 };
 
-#include <DrawFunctions/DrawText.hpp>
 #include <Input/SystemInputID.hpp>
 #include <Data/MinMaxChanger.hpp>
+
+#include <LetoFunctions/Draw.hpp>
+#include <LetoFunctions/Font.hpp>
 
 class DateTimeEditableSettingUI : public DateTimeSettingUI, public IEditableSettingUI
 {
@@ -203,8 +205,8 @@ protected:
 		edit_data = current;
 		if (setting_font)
 		{
-			CharWidth = setting_font->GetWidth();
-			CharHeight = setting_font->GetHeight();
+			CharWidth = leto::graphics::GetTextWidth("X", setting_font);
+			CharHeight = leto::font::GetHeight(setting_font);
 		}
 	}
 
@@ -219,21 +221,26 @@ protected:
 			// Прописать сюда заливку сначала белым вокруг, потом черным - поля, которое редактируется
 
             StaticText32 edit_text = EditingValueRepr();
-			DrawString(screen, position + Point2_i{name_value_offset, 0}, edit_text, WhiteColor, BlackColor, false, setting_font);
+
+            leto::graphics::DrawString(IScreen::ToHandle(&screen), position + Point2_i{name_value_offset, 0}, 
+				edit_text, setting_font, WhiteColor, BlackColor);
 
             if (edit_param > 3) return;
             int edit_char = edit_param * 3;
 
             for (int i = 0; i < 2; ++i)
             {
-                DrawChar(screen, position + Point2_i{name_value_offset + (edit_char + i) * CharWidth, 0}, &edit_text.ConstChar()[edit_char + i], WhiteColor, BlackColor, true, setting_font);
+                leto::graphics::DrawString(IScreen::ToHandle(&screen), position + Point2_i{name_value_offset + (edit_char + i) * CharWidth, 0},
+                    &edit_text.ConstChar()[edit_char + i], 1, setting_font, BlackColor, WhiteColor);
             }
 
 		}
 		else
 		{
 			edit_param = 0;
-			DrawString(screen, position + Point2_i{name_value_offset, 0}, CurrentValueRepr(), WhiteColor, BlackColor, false, setting_font);
+
+            leto::graphics::DrawString(IScreen::ToHandle(&screen), position + Point2_i{name_value_offset, 0}, 
+				CurrentValueRepr(), setting_font, WhiteColor, BlackColor);
 		}
 	}
 
