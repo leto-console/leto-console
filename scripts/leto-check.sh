@@ -13,7 +13,7 @@ usage() {
     cat <<'TXT'
 
     ./scripts/leto-check.sh                 ctx_lint + изменённые репозитории и всё, что ниже по цепочке
-    ./scripts/leto-check.sh --full          все четыре + проверка выгрузки игры из .so
+    ./scripts/leto-check.sh --full          ctx_lint + вся цепочка + проверка выгрузки игры из .so
     ./scripts/leto-check.sh --repo LetoOS   только указанные репозитории (можно несколько)
     ./scripts/leto-check.sh --no-tests      собрать без ctest
     ./scripts/leto-check.sh --issues        линтер дополнительно проверяет ссылки на issue (нужен gh)
@@ -24,7 +24,9 @@ TXT
 }
 
 LETO_PATH="${LETO_PATH:-$HOME/leto/}"
-ORDER=(LetoAPI LetoCore LetoOS leto-console)
+# Порядок = граф зависимостей: LetoUI линкуют и LetoOS, и leto-console,
+# поэтому её правка пересобирает оба.
+ORDER=(LetoAPI LetoCore LetoUI LetoOS leto-console)
 MODE=changed
 RUN_TESTS=1
 LINT_ISSUES=
