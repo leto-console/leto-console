@@ -1,11 +1,11 @@
 ---
 name: leto-build
-description: Собрать LETO — цепочку LetoAPI → LetoCore → LetoOS → leto-console, библиотеку LetoUI или один репозиторий нужным пресетом. Использовать при сборке, при ошибке конфигурации/линковки, при добавлении зависимости, при вопросах про пресеты, LETO_PATH, SDL2, toolchain.
+description: Собрать LETO — цепочку LetoAPI → LetoCore → LetoUI → LetoOS → leto-console или один репозиторий нужным пресетом. Использовать при сборке, при ошибке конфигурации/линковки, при добавлении зависимости, при вопросах про пресеты, LETO_PATH, SDL2, toolchain.
 ---
 
 # Сборка
 
-Порядок обязателен: `LetoAPI` → `LetoCore` → `LetoOS` → `leto-console`.
+Порядок обязателен: `LetoAPI` → `LetoCore` → `LetoUI` → `LetoOS` → `leto-console`.
 Каждый следующий шаг собирается против артефактов предыдущего, поэтому
 последовательность задаётся скриптом, а не набором команд в этом файле.
 
@@ -58,8 +58,9 @@ cmake --build build/linux-debug -j
 
 `--preset` вызывает переконфигурацию: для одной правки это лишние секунды и шум.
 
-`LetoUI` — библиотека интерфейса для приложений (консоль и игры), а не звено
-цепочки сборки хоста: `leto-check` её пока не собирает.
+`LetoUI` — библиотека интерфейса для приложений (консоль и игры). В цепочке
+`leto-check` она стоит между `LetoCore` и `LetoOS`: её линкуют и `LetoOS`, и
+`leto-console`, поэтому правка `LetoUI` пересобирает оба.
 Свои пресеты называются иначе — `stm32f401xc-debug`, `stm32f411xe-debug`, `win-debug`,
 `win-release`, `linux-debug`, `macos-debug` — и спрашиваются тем же
 `cmake --list-presets`. Собирается против `Common/<preset>` как `STATIC` (на `WIN32`

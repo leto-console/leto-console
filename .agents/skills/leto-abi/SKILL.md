@@ -22,9 +22,8 @@ description: Менять публичный ABI LetoAPI — добавлять 
 
 ## Проверка
 
-1. Собрать цепочку (`leto-build`) — `LetoAPI` первым, затем `LetoCore`, `LetoOS`,
-   `leto-console` (и `LetoUI`, если правка касается интерфейсного слоя); иначе
-   проверится старый заголовок.
+1. Собрать цепочку (`leto-build`) — `LetoAPI` первым, затем `LetoCore`, `LetoUI`,
+   `LetoOS`, `leto-console`; иначе проверится старый заголовок.
 2. Собрать игру против нового API (`leto-new-game` / `game-template`), запустить
    headless (`leto-run-game`).
 3. Сравнить символы/структуры с предыдущей версией, если правка касается layout:

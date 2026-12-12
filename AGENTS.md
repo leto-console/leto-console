@@ -24,9 +24,9 @@
 
 - `LetoCore` не подключает заголовки `LetoOS`. `SystemSceneManager` объявлен в
   `LetoOS/include/System/`; заголовки, которым нужен системный слой, лежат в `LetoOS/include`.
-- `LetoUI` (пространство имён `LetoNewUI`) зависит только от `LetoAPI` и `LetoCore`,
-  `LetoOS` в неё не попадает. Приложение линкует `LetoAPI`, `LetoCore` и `LetoUI`:
-  интерфейс — в `LetoUI`, системные части остаются в `LetoOS`.
+- Цепочка сборки: `LetoAPI → LetoCore → LetoUI → LetoOS → leto-console`. `LetoUI`
+  (пространство имён `LetoNewUI`) зависит только от `LetoAPI` и `LetoCore`, `LetoOS`
+  в неё не попадает; её линкуют `LetoOS` и приложение — интерфейс в `LetoUI`.
 - `LetoAPI` — замороженный ABI. Несовместимое изменение оформляется как новая
   версия (`V2`), а не правкой `V1`. Любая правка — через скилл `leto-abi`.
 - `LetoAPI`, `LetoCore`, `LetoUI` и `LetoOS` собираются как `STATIC` на всех
@@ -54,8 +54,8 @@
 ## Проверка (Definition of Done)
 
 ```sh
-./scripts/leto-check.sh          # ctx_lint + затронутые репозитории: сборка + ctest
-./scripts/leto-check.sh --full   # вся цепочка + проверка выгрузки .so
+./scripts/leto-check.sh          # ctx_lint + затронутые и зависимые: сборка + ctest
+./scripts/leto-check.sh --full   # ctx_lint + вся цепочка + проверка выгрузки .so
 ```
 
 Одна точка входа: `leto-check.sh` запускает `ctx_lint.py` сам — отдельно его не гонять;
