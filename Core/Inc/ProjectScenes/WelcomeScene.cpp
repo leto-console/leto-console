@@ -29,9 +29,9 @@ void WelcomeScene::Draw(IScreen& screen)
 	const LetoFont_V1* font = leto::font::FindFont(7, LFT_V1_MONO_NORMAL);
 
 	StaticText32 text = "ДОБРО";
-	DrawString(scrn, {80 - leto::graphics::GetTextWidth(text, font) / 2, 26}, text, font, WhiteColor, BlackColor);
+	DrawString(scrn, {80 - static_cast<int>(leto::graphics::GetTextWidth(text, font)) / 2, 26}, text, font, WhiteColor, BlackColor);
 	text = "ПОЖАЛОВАТЬ!";
-	DrawString(scrn, {80 - leto::graphics::GetTextWidth(text, font) / 2, 36}, text, font, WhiteColor, BlackColor);
+	DrawString(scrn, {80 - static_cast<int>(leto::graphics::GetTextWidth(text, font)) / 2, 36}, text, font, WhiteColor, BlackColor);
 
 	//DrawRectangle(
 	//	screen,
@@ -40,7 +40,7 @@ void WelcomeScene::Draw(IScreen& screen)
 	//	WhiteColor
 	//);
 //
-	DrawString(scrn, {80 - leto::graphics::GetTextWidth(name, font) / 2, 50}, name, font, BlackColor, WhiteColor);
+	DrawString(scrn, {80 - static_cast<int>(leto::graphics::GetTextWidth(name, font)) / 2, 50}, name, font, BlackColor, WhiteColor);
 }
 
 void WelcomeScene::Loop()
