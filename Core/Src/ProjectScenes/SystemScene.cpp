@@ -2,13 +2,18 @@
 #include "ProjectScenes/CreateCharInfo.hpp"
 #include <Input/SystemInputID.hpp>
 
-#include <DrawFunctions/DrawText.hpp>
-
-#include <Graphics/DefaultFont.hpp>
+#include <LetoFunctions/Draw.hpp>
+#include <LetoFunctions/Font.hpp>
 
 #include <LetoOS/TaskHandler/PriorityTaskSheduler.hpp>
 #include <LetoOS/Time/TimeUtils.hpp>
 
+
+static const LetoFont_V1* SceneFont()
+{
+	static const LetoFont_V1* font = leto::font::FindFont(6, LFT_V1_MONO_NORMAL);
+	return font;
+}
 
 #ifndef __STM32__
 uint32_t __DummyGetter() { return 123456; }
@@ -19,10 +24,9 @@ class CPUScene : public IScene
 protected:
 	void DrawValue(IScreen& screen, Point2_i& pos, const char* name, uint32_t (*Getter)())
 	{
-		using namespace DrawFunctions;
 		StaticText32 str;
 		snprintf(str.CharPtr(), str.Capacity(), "%s: %d", name, Getter());
-		DrawString(screen, pos, str, WhiteColor, BlackColor, false, &Default_Font_7x7_small);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, str, SceneFont(), WhiteColor, BlackColor);
 		pos.y += 8;
 	}
 
@@ -31,10 +35,9 @@ public:
 
 	void Draw(IScreen& screen) override
 	{
-		using namespace DrawFunctions;
 		
 		Point2_i pos{0, 0};
-		DrawString(screen, pos, "========CPU========");
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, "========CPU========", SceneFont(), WhiteColor, BlackColor);
 		pos.y += 8;
 
 #ifdef __STM32__
@@ -76,7 +79,7 @@ public:
 		for (const PriorityTask* task : PriorityTaskSheduler::GetList())
 		{
 			if (skip > 0) { skip--; continue; }
-			DrawFunctions::DrawString(screen, {0, (i++) * 8}, CreateCharInfo(task->GetName(), task->GetAverageDurationMs(), 2));
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {0, (i++) * 8}, CreateCharInfo(task->GetName(), task->GetAverageDurationMs(), 2), SceneFont(), WhiteColor, BlackColor);
 			if (i >= 8) break;
 		}
 	}
@@ -104,10 +107,10 @@ public:
 #include "Common/DateTimeSettingUI.hpp"
 
 #include <UI/Menu/Menu.hpp>
-#include <UI/ValueSettingUI.hpp>
-#include <UI/ListSettingUI.hpp>
-#include <UI/SettingsContainer.hpp>
-#include <UI/ButtonSettingUI.hpp>
+#include <LetoUI/Settings/ValueSettingUI.hpp>
+#include <LetoUI/Settings/ListSettingUI.hpp>
+#include <LetoUI/Settings/SettingsContainer.hpp>
+#include <LetoUI/Settings/ButtonSettingUI.hpp>
 
 
 class TimeScene : public IScene
@@ -185,18 +188,16 @@ public:
 
 	void Draw(IScreen& screen) override
 	{
-		using namespace DrawFunctions;
-
 		StaticText32 debug_str{};
 
 		Point2_i p;
 
 		snprintf(debug_str.CharPtr(), debug_str.Capacity(), "RAND: %0.6f", R);
-		DrawString(screen, p, debug_str);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), p, debug_str, SceneFont(), WhiteColor, BlackColor);
 		p.y += 8;
 
 		snprintf(debug_str.CharPtr(), debug_str.Capacity(), "RAND_INT: %d", R_int);
-		DrawString(screen, p, debug_str);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), p, debug_str, SceneFont(), WhiteColor, BlackColor);
 	}
 
 	bool ProcessInput(const AppEvent& event) override
@@ -236,8 +237,6 @@ public:
 
 	void Draw(IScreen& screen) override
 	{
-		using namespace DrawFunctions;
-
 		uint8_t idx = 0;
 		for (UI_ExtDeviceStatus& dev : ui_devs)
 		{
@@ -266,20 +265,18 @@ public:
 
 	void Draw(IScreen& screen) override
 	{
-		using namespace DrawFunctions;
-
 		uint8_t idx = 0;
 		for (WebDeviceInfo_ListItem& info : WebDevicesList)
 		{
 			StaticText32 str{};
 			snprintf(str.CharPtr(), str.Capacity(), "ch[%d] %s", info.device.channel, info.device.web_name);
-			DrawString(screen, {0, idx * 16}, str);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {0, idx * 16}, str, SceneFont(), WhiteColor, BlackColor);
 			snprintf(str.CharPtr(), str.Capacity(), "%" PRIu32, info.last_activity);
-			DrawString(screen, {0, idx * 16 + 8}, str);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), {0, idx * 16 + 8}, str, SceneFont(), WhiteColor, BlackColor);
 			if (info.device.app_id)
 			{
 				snprintf(str.CharPtr(), str.Capacity(), "APP %X", info.device.app_id);
-				DrawString(screen, {0, idx * 16 + 16}, str);
+				leto::graphics::DrawString(IScreen::ToHandle(&screen), {0, idx * 16 + 16}, str, SceneFont(), WhiteColor, BlackColor);
 			}
 
 			idx++;
@@ -393,7 +390,7 @@ public:
 		uint8_t i = 0;
 
 		snprintf(str.CharPtr(), str.Capacity(), "O: %d", lobby.owner);
-		DrawFunctions::DrawString(screen, start + Point2_i{8, 8 + i * 8}, str, CyanColor);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), start + Point2_i{8, 8 + i * 8}, str, SceneFont(), CyanColor, BlackColor);
 		i++;
 
 		AppEvent get_event;
@@ -402,12 +399,12 @@ public:
 		if (IsSystemNextEvent(get_event))
 		{
 			snprintf(str.CharPtr(), str.Capacity(), "Next");
-			DrawFunctions::DrawString(screen, start + Point2_i{8, 8 + i * 8}, str, CyanColor);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), start + Point2_i{8, 8 + i * 8}, str, SceneFont(), CyanColor, BlackColor);
 		}
 		else if (IsSystemPrevEvent(get_event))
 		{
 			snprintf(str.CharPtr(), str.Capacity(), "Prev");
-			DrawFunctions::DrawString(screen, start + Point2_i{8, 8 + i * 8}, str, CyanColor);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), start + Point2_i{8, 8 + i * 8}, str, SceneFont(), CyanColor, BlackColor);
 		}
 
 		i++;
@@ -415,7 +412,7 @@ public:
 		for (uint32_t j = 0; j < lobby.connected; ++j, ++i)
 		{
 			snprintf(str.CharPtr(), str.Capacity(), "M[%d]: %d", j, lobby.members[j]);
-			DrawFunctions::DrawString(screen, start + Point2_i{8, 8 + i * 8}, str, CyanColor);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), start + Point2_i{8, 8 + i * 8}, str, SceneFont(), CyanColor, BlackColor);
 		}
 	}
 
@@ -486,7 +483,7 @@ public:
 		for (uint8_t i = 0; i < lobbies_cnt; ++i)
 		{
 			snprintf(str.CharPtr(), str.Capacity(), "-Lobby %d", lobbies_info[i].owner);
-			DrawFunctions::DrawString(screen, start + Point2_i{8, 8 + i * 8}, str, CyanColor);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), start + Point2_i{8, 8 + i * 8}, str, SceneFont(), CyanColor, BlackColor);
 		}
 		
 		// Отрисовка доступных лобби
@@ -560,14 +557,12 @@ public:
 
 	void Draw(IScreen& screen) override
 	{
-		using namespace DrawFunctions;
-
 		StaticText32 str{};
 		snprintf(str.CharPtr(), str.Capacity(), "Buffer: %d", WebManager_V1::Instance().BufferPPS());
-		DrawString(screen, {0, 1 * H}, str);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {0, 1 * H}, str, SceneFont(), WhiteColor, BlackColor);
 
 		snprintf(str.CharPtr(), str.Capacity(), "Connections: %d", WebManager_V1::Instance().GetConnections(nullptr, 0));
-		DrawString(screen, {0, 2 * H}, str);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), {0, 2 * H}, str, SceneFont(), WhiteColor, BlackColor);
 
 		LobbyConnection_V1 connection;
 		if (LobbyManager_V1::Instance().GetActiveLobby(&connection))
@@ -604,11 +599,9 @@ public:
 
 void basic_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
 {
-	using namespace DrawFunctions;
-
 	StaticText32 str{};
 	snprintf(str.CharPtr(), str.Capacity(), "BIN: %c%c%c%c%c%c%c%c", BYTE_TO_BINARY(value));
-	DrawString(screen, pos, str, WhiteColor, BlackColor, false, &Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, str, SceneFont(), WhiteColor, BlackColor);
 }
 
 struct RegBitInfo
@@ -620,7 +613,6 @@ struct RegBitInfo
 template <uint32_t N>
 void reg_bit_draw(IScreen& screen, Point2_i& pos, uint8_t value, const RegBitInfo (&info)[N])
 {
-	using namespace DrawFunctions;
 	for (const RegBitInfo& bit : info)
 	{
 		if (bit.bit != 0xFF)
@@ -628,7 +620,7 @@ void reg_bit_draw(IScreen& screen, Point2_i& pos, uint8_t value, const RegBitInf
 			StaticText32 str{};
 			snprintf(str.CharPtr(), str.Capacity(), 
 					"%d %s", (value >> bit.bit) & 0x1, bit.name);
-			DrawString(screen, pos, str, WhiteColor, BlackColor, false, &Default_Font_7x7_small);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, str, SceneFont(), WhiteColor, BlackColor);
 		}
 		pos.y += 7;
 	}
@@ -641,7 +633,7 @@ void draw_reg_cell_value(IScreen& screen, Point2_i& pos, const char* name, IData
 {
 	StaticText32 str{};
 	snprintf(str.CharPtr(), str.Capacity(), hex ? "%s: %X" : "%s: %d", name, cell.GetOrDefault());
-	DrawFunctions::DrawString(screen, pos, str, WhiteColor, BlackColor, false, &Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, str, SceneFont(), WhiteColor, BlackColor);
 	pos.y += 7;
 }
 
@@ -728,8 +720,7 @@ void setup_aw_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
 	reg_bit_draw(screen, pos, value, info);
 	pos.y -= 10;
 	pos.x += 48;
-	DrawFunctions::DrawString(screen, pos, aw_map[value & 0x3], GrayColor, BlackColor, true,
-			&Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, aw_map[value & 0x3], SceneFont(), BlackColor, GrayColor);
 }
 
 void setup_retr_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
@@ -794,11 +785,9 @@ void setup_retr_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
 	pos_add.x += 55;
 	pos_add.y += 3;
 	reg_bit_draw(screen, pos, value, info);
-	DrawFunctions::DrawString(screen, pos_add, ard_map[(value >> 4) & 0xF], GrayColor, BlackColor, true,
-			&Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos_add, ard_map[(value >> 4) & 0xF], SceneFont(), BlackColor, GrayColor);
 	pos_add.y += 35;
-	DrawFunctions::DrawString(screen, pos_add, arc_map[value & 0xF], GrayColor, BlackColor, true,
-			&Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos_add, arc_map[value & 0xF], SceneFont(), BlackColor, GrayColor);
 }
 
 void rf_ch_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
@@ -808,7 +797,7 @@ void rf_ch_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
 
 	StaticText32 str{};
 	snprintf(str.CharPtr(), str.Capacity(), "Channel: %d", value);
-	DrawFunctions::DrawString(screen, pos, str, WhiteColor, BlackColor, false, &Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, str, SceneFont(), WhiteColor, BlackColor);
 }
 
 void rf_setup_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
@@ -837,8 +826,7 @@ void rf_setup_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
 	reg_bit_draw(screen, pos, value, info);
 	pos.y -= 17;
 	pos.x += 60;
-	DrawFunctions::DrawString(screen, pos, rf_pwr_map[(value >> 1) & 0x3], GrayColor, BlackColor, true,
-			&Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, rf_pwr_map[(value >> 1) & 0x3], SceneFont(), BlackColor, GrayColor);
 }
 
 void status_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
@@ -871,8 +859,7 @@ void status_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
 	reg_bit_draw(screen, pos, value, info);
 	pos.y -= 24;
 	pos.x += 65;
-	DrawFunctions::DrawString(screen, pos, rx_p_no_map[(value >> 1) & 0x7], GrayColor, BlackColor, true,
-			&Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, rx_p_no_map[(value >> 1) & 0x7], SceneFont(), BlackColor, GrayColor);
 }
 
 void observe_tx_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
@@ -882,11 +869,11 @@ void observe_tx_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
 	
 	StaticText32 str{};
 	snprintf(str.CharPtr(), str.Capacity(), "PLOS_CNT: %d", (value >> 4) & 0xF);
-	DrawFunctions::DrawString(screen, pos, str, WhiteColor, BlackColor, false, &Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, str, SceneFont(), WhiteColor, BlackColor);
 	pos.y += 7;
 
 	snprintf(str.CharPtr(), str.Capacity(), "ARC_CNT: %d", value & 0xF);
-	DrawFunctions::DrawString(screen, pos, str, WhiteColor, BlackColor, false, &Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, str, SceneFont(), WhiteColor, BlackColor);
 }
 
 void cd_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
@@ -970,7 +957,7 @@ void rx_addr_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
 	basic_reg_draw(screen, pos, value);
 	pos.y += 14;
 
-	DrawFunctions::DrawString(screen, pos, "    0X", WhiteColor, BlackColor, false, &Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, "    0X", SceneFont(), WhiteColor, BlackColor);
 	pos.y += 7;
 	
 	draw_reg_cell_value(screen, pos, "P0", NRF24L01::Reg_0A);
@@ -986,7 +973,7 @@ void tx_addr_reg_draw(IScreen& screen, Point2_i pos, uint8_t value)
 	basic_reg_draw(screen, pos, value);
 	pos.y += 14;
 
-	DrawFunctions::DrawString(screen, pos, "    0X", WhiteColor, BlackColor, false, &Default_Font_7x7_small);
+	leto::graphics::DrawString(IScreen::ToHandle(&screen), pos, "    0X", SceneFont(), WhiteColor, BlackColor);
 	pos.y += 7;
 	
 	draw_reg_cell_value(screen, pos, "TX", NRF24L01::Reg_10);
@@ -1042,12 +1029,11 @@ public:
 
 	void Draw(IScreen& screen) override
 	{
-		using namespace DrawFunctions;
 	
 		int cur = settings.GetCurrentSettingIdx();
 		auto item = NRF24L01_ReadItems[cur];
 			
-		DrawString(screen, {58, 12}, item.name, strlen(item.name), WhiteColor, BlackColor, true, &Default_Font_7x7_small);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), 58, 12, item.name, strlen(item.name), SceneFont(), BlackColor, WhiteColor);
 		
 		NRF24L01_ReadItems[cur].panel(
 				screen, 
@@ -1163,7 +1149,7 @@ public:
 //	}
 //};
 
-#include <UI/CapacitySettingUI.hpp>
+#include <LetoUI/Settings/CapacitySettingUI.hpp>
 #include <SceneManager/ISceneManager.hpp>
 #include <LetoOS/TaskHandler/PriorityTaskSheduler.hpp>
 
