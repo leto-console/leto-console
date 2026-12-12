@@ -1,26 +1,33 @@
 ---
 name: leto-check
-description: Прогнать проверки LETO перед коммитом — сборка затронутых репозиториев, ctest и проверка выгрузки DSO. Использовать как Definition of Done, для воспроизведения падения CI, при вопросе «что запускать перед коммитом».
+description: Прогнать проверки LETO перед коммитом — линтер базы знаний, сборка затронутых репозиториев, ctest и проверка выгрузки DSO. Использовать как Definition of Done, для воспроизведения падения CI, при вопросе «что запускать перед коммитом».
 ---
 
 # Проверки
 
-Одна точка входа: `leto-console/scripts/leto-check.sh`.
+Одна точка входа: `leto-console/scripts/leto-check.sh`. Он же запускает линтер
+базы знаний — `python3 scripts/ctx_lint.py .` отдельной командой не гонять:
+разойдясь, две команды дают «сборка зелёная, а DoD нет».
 
 ```sh
-./scripts/leto-check.sh          # затронутые репозитории: configure+build+ctest
+./scripts/leto-check.sh          # ctx_lint → configure+build+ctest затронутых
 ./scripts/leto-check.sh --full   # вся цепочка + nm-проверка выгрузки .so
+./scripts/leto-check.sh --issues # линтер ещё и сверяет ссылки на issue (gh + токен)
 ```
 
 ## Что внутри
 
 1. `leto-sync`-инвариант: сборка идёт по цепочке `LetoAPI → LetoCore → LetoOS → leto-console`;
    `LetoUI` в неё не входит, пока её не подключит `leto-console`.
-2. Пресет и наличие тестов скрипт не хранит: пресет хоста берётся из
+2. Линтер идёт первым и запускается всегда — в том числе при `--repo`, `--no-tests`
+   и на чистом дереве, когда собирать нечего. Он проверяет пути, пресеты, скиллы,
+   бюджеты и автора HEAD; `--issues` добавляет сетевые запросы и поэтому в CI, а
+   не по умолчанию.
+3. Пресет и наличие тестов скрипт не хранит: пресет хоста берётся из
    `cmake --list-presets` (`linux-*` или `macos-*` по `uname -s`), `ctest`
    запускается, если в каталоге сборки есть `CTestTestfile.cmake`.
    `LETO_PRESET=<имя>` переопределяет выбор.
-3. Проверка выгрузки игры (только `--full` и только на Linux: `STB_GNU_UNIQUE` —
+4. Проверка выгрузки игры (только `--full` и только на Linux: `STB_GNU_UNIQUE` —
    свойство glibc, в Mach-O такой категории нет; нужен собранный
    `Apps/linux-debug/<Game>/`):
 
@@ -34,7 +41,8 @@ nm -C "$LETO_PATH/Apps/linux-debug/Battleship/libBattleship.so" | grep ' u ' | w
 ## Правила
 
 - Не запускать полный прогон в цикле. Итерация — сборка одного репозитория;
-  `leto-check` — перед коммитом; `--full` — перед PR и при правках загрузчика/CMake.
+  `leto-check` — перед коммитом; `--full --issues` — перед PR и при правках
+  загрузчика/CMake.
 - CI собирает STM32, Windows, Linux и macOS одной матрицей `build-and-pack`.
   Ветку загрузчика на `dlopen` компилируют строки `linux-st7735-debug` и
   `macos-st7735-debug`; STM32 и Windows её не видят. Правка загрузчика без

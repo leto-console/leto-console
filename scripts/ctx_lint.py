@@ -188,6 +188,25 @@ def check_ai_marker(root: Path) -> None:
         err(f"пометка AI встречается в {len(variants)} вариантах — нужна одна формулировка")
 
 
+def check_dod_single_entry(root: Path) -> None:
+    """DoD — один скрипт: линтер запускается из leto-check.sh, а не второй командой.
+
+    Разъехавшись, «leto-check зелёный» перестаёт значить «DoD пройден», и агент
+    честно отчитывается о неполной проверке. Здесь дешевле: текст AGENTS.md и
+    скрипта сверяются между собой.
+    """
+    check_script = root / "scripts" / "leto-check.sh"
+    agents = root / "AGENTS.md"
+    if not check_script.is_file() or not agents.is_file():
+        return
+    if "ctx_lint.py" not in check_script.read_text(encoding="utf-8"):
+        err("scripts/leto-check.sh не запускает scripts/ctx_lint.py — DoD распался на две команды")
+    agents_text = agents.read_text(encoding="utf-8")
+    section = agents_text.split("## Проверка", 1)[-1].split("\n## ", 1)[0]
+    if "ctx_lint.py" not in section:
+        err("AGENTS.md: в Definition of Done не сказано, что линтер входит в leto-check.sh")
+
+
 def check_authors(root: Path) -> None:
     """Автор HEAD — человек, а не сервисный аккаунт агента.
 
@@ -244,6 +263,7 @@ def main() -> int:
 
     check_router_and_skills(root, skills)
     check_ai_marker(root)
+    check_dod_single_entry(root)
     check_authors(root)
     if "--issues" in sys.argv:
         check_issues(root)
