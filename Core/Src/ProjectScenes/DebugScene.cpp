@@ -8,12 +8,9 @@
 
 #include "ProjectScenes/CreateCharInfo.hpp"
 
-#include <DrawFunctions/DrawText.hpp>
-
 #include <SceneManager/ISceneManager.hpp>
 
 #include <LetoFunctions/Draw.hpp>
-#include <Graphics/Fonts/base_6x6/base_6x6_font.hpp>
 
 enum DEBUG_MODE
 {
@@ -47,7 +44,17 @@ static void DrawAlphabetPage(LetoScreen_V1* leto_screen, const char* (&lines)[3]
 	leto::graphics::DrawString(leto_screen, p, lines[2], nullptr, back, main, {1, 1}); p.y += 10;
 }
 
-void DebugScene::Draw(IScreen& screen)
+#include <LetoUI/EXPERIMENTS/TestUI.hpp>
+
+DebugScene::DebugScene(ISceneManager *scene_manager) : CommonScene{scene_manager}
+{
+}
+
+DebugScene::~DebugScene()
+{
+}
+
+void DebugScene::Draw(IScreen &screen)
 {
 	LetoScreen_V1* leto_screen = IScreen::ToHandle(&screen);
 
@@ -58,9 +65,9 @@ void DebugScene::Draw(IScreen& screen)
 		static constexpr StaticText8 clk_text = "CLK";
 		static constexpr StaticText8 dt_text = "DT";
 
-		DrawFunctions::DrawString(screen, {0, 0}, clk_text);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), { 2, 0}, clk_text);
 		DEBUG_ENCODER_CLK.Draw(screen, {0, 0});
-		DrawFunctions::DrawString(screen, {0, SSD1306_Height / 2}, dt_text);
+		leto::graphics::DrawString(IScreen::ToHandle(&screen), { 2, SSD1306_Height / 2}, dt_text);
 		DEBUG_ENCODER_DT.Draw(screen, {0, SSD1306_Height / 2});
 
 		//char text[256];
@@ -168,9 +175,10 @@ void DebugScene::Draw(IScreen& screen)
 	default:
 		break;
 	}
+}
 
-
-
+void DebugScene::Loop()
+{
 }
 
 bool DebugScene::ProcessInput(const AppEvent& event)

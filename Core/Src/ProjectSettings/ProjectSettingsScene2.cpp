@@ -1,19 +1,21 @@
 #include "ProjectSettings/ProjectSettingsScene2.hpp"
 
+#include "ProjectSettings/ProjectSettings.hpp"
+
 #include <Input/SystemInputID.hpp>
 
-#include <UI/ListSettingUI.hpp>
-#include <UI/TextSettingUI.hpp>
-#include <UI/ValueSettingUI.hpp>
-#include <UI/ButtonSettingUI.hpp>
+#include <LetoUI/Settings/ListSettingUI.hpp>
+#include <LetoUI/Settings/TextSettingUI.hpp>
+#include <LetoUI/Settings/ValueSettingUI.hpp>
+#include <LetoUI/Settings/ButtonSettingUI.hpp>
 
-#include "ProjectSettings/ProjectSettings.hpp"
 #include <LetoOS/System/SystemSceneSettings.hpp>
 
 #include <Data/StaticText.hpp>
 #include <Data/StaticList.hpp>
 
-#include <DrawFunctions/DrawText.hpp>
+#include <LetoFunctions/Draw.hpp>
+#include <LetoFunctions/Font.hpp>
 
 // ====================================================================================================
 
@@ -112,23 +114,25 @@ public:
 
 	void Draw(IScreen& screen, Point2_i offset = {}) override
 	{
-		using namespace DrawFunctions;
+		LetoScreen_V1* scrn = IScreen::ToHandle(&screen);
 
 		if (part >= 0)
 		{
 			static constexpr StaticText32 empty_text = "                ";
 			static constexpr StaticText32 process_text = "ПРОЦЕСС ОЧИСТКИ";
 
-			DrawString(screen, {0, 0}, empty_text);
-			DrawString(screen, {0, 8}, empty_text);
-			DrawString(screen, {0, 16}, empty_text);
-			DrawString(screen, {0, 24}, empty_text);
+			using namespace leto::graphics;
+
+			DrawString(scrn, {0, 0}, empty_text);
+			DrawString(scrn, {0, 8}, empty_text);
+			DrawString(scrn, {0, 16}, empty_text);
+			DrawString(scrn, {0, 24}, empty_text);
 
 			StaticText32 progress{};
 			snprintf(progress.CharPtr(), progress.Capacity(), "%d procent", 100 * part / count_parts);
 
-			DrawString(screen, {0, 0}, process_text);
-			DrawString(screen, {0, 8}, progress);
+			DrawString(scrn, {0, 0}, process_text);
+			DrawString(scrn, {0, 8}, progress);
 		}
 		else
 		{

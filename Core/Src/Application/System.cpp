@@ -405,9 +405,6 @@ void Application::InitOnSystemModeChanged()
 	}
 }
 
-#include <DrawFunctions/DrawText.hpp>
-#include <Graphics/DefaultFont.hpp>
-
 #include <LetoOS/Time/DateTime.hpp>
 #include <LetoOS/System/DebugMode.hpp>
 #include <LetoOS/VirtualConsole/VirtualConsole.hpp>
@@ -433,6 +430,7 @@ void Application::InitOnSystemModeChanged()
 #include "Common/ProjectHandlers.h"
 
 #include <LetoOS/AppLoader/AppScene.hpp>
+#include <LetoOS/Fonts/InitFonts.hpp>
 
 void __TIM1_Handler()
 {
@@ -454,6 +452,7 @@ void Application::Init()
 	DisplayStackGuard = &display_guard;
 	
 	InitExtDev();
+	InitFonts();
 
 #ifndef USE_HAL_DRIVER
 	fatfs_image_initialize(arg_parser.FindArg("--client") ? "client.img" : "server.img");
@@ -498,8 +497,6 @@ void Application::Init()
 	CommandHandler::RegConsoleCommand(&print_com);
 	CommandHandler::RegConsoleCommand(&alloc_com);
 #endif
-
-	DrawFunctions::SetDefaultFont(&Default_Font_8x8);
 
 	display.Init();
 
@@ -722,6 +719,15 @@ void Application::InitExtDev()
 #include <LetoOS/AppLoader/AppScene.hpp>
 #include <LetoOS/GamesSupport/GameCenter.hpp>
 
+#include <LetoUI/EXPERIMENTS/TestUI.hpp>
+
+#include <LetoOS/System/IndigoScreen.hpp>
+
+void test_callback()
+{
+	CrashIndigoScreen("Test message @#$", "Test data 123");
+}
+
 void Application::InitUserScenes()
 {
 	// ============================== MAIN SCENES ==============================
@@ -762,6 +768,10 @@ void Application::InitUserScenes()
 
 	// Кадр с "глазками"
 	SystemSceneManager::Instance().AddSceneBuilder<EyesScene>(SceneID::EYES);
+
+	NEW_LETO_UI_USING
+	
+	SystemSceneManager::Instance().AddSceneBuilder<TestContainer_Scene>(SceneID::NEW_UI_TEST, &test_callback);
 
 	SystemSceneManager::Instance().SwitchScene(SceneID::WELCOME);
 }

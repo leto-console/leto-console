@@ -6,6 +6,7 @@
 #   add_leto_library(LetoAPI LIB_DIR <...> BIN_DIR <...>)
 #   add_leto_library(LetoCore LIB_DIR <...> BIN_DIR <...> COMPILE_DEFINITIONS <...>)
 function(add_leto_library LIB_NAME)
+    message(STATUS "[${PROJECT_NAME}] add_leto_library ${LIB_NAME}")
 
     # Разбор именованных аргументов
     set(options "")
@@ -22,7 +23,7 @@ function(add_leto_library LIB_NAME)
     endif()
 
     set(_include "$ENV{LETO_PATH}/${LIB_NAME}/include")
-    
+
     # Платформо-зависимые настройки	
 	if("${PRESET_DEFINE_MACRO}" STREQUAL "__STM32__")
         set(_type STATIC)

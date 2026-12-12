@@ -108,6 +108,7 @@ if(DEFINED ENV{LETO_PATH})
 
 	add_leto_library(LetoAPI COMPILE_DEFINITIONS LETOCORE_SHARED)
 	add_leto_library(LetoCore COMPILE_DEFINITIONS LETOCORE_SHARED)
+	add_leto_library(LetoUI COMPILE_DEFINITIONS LETO_UI_SHARED)
 	
 	if("${PRESET_DEFINE_MACRO}" STREQUAL "__STM32__")
         add_leto_library(LetoOS)
@@ -137,6 +138,13 @@ else()
     FetchContent_MakeAvailable(LetoCore)
 
 	FetchContent_Declare(
+        LetoUI
+        GIT_REPOSITORY https://github.com/leto-console/LetoUI
+        GIT_TAG        main
+    )
+    FetchContent_MakeAvailable(LetoUI)
+
+	FetchContent_Declare(
         LetoOS
         GIT_REPOSITORY https://github.com/leto-console/LetoOS
         GIT_TAG        main
@@ -144,7 +152,7 @@ else()
     FetchContent_MakeAvailable(LetoOS)
 endif()
 
-target_link_libraries("${PROJECT_NAME}" PUBLIC LetoOS LetoCore LetoAPI)
+target_link_libraries("${PROJECT_NAME}" PUBLIC LetoOS LetoUI LetoCore LetoAPI)
 
 install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION bin

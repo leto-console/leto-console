@@ -2,10 +2,10 @@
 
 #include <Input/SystemInputID.hpp>
 
-#include <UI/ListSettingUI.hpp>
-#include <UI/TextSettingUI.hpp>
-#include <UI/ValueSettingUI.hpp>
-#include <UI/ButtonSettingUI.hpp>
+#include <LetoUI/Settings/ListSettingUI.hpp>
+#include <LetoUI/Settings/TextSettingUI.hpp>
+#include <LetoUI/Settings/ValueSettingUI.hpp>
+#include <LetoUI/Settings/ButtonSettingUI.hpp>
 
 #include "ProjectSettings/ProjectSettings.hpp"
 #include <LetoOS/System/SystemSceneSettings.hpp>
@@ -13,7 +13,6 @@
 #include <Data/StaticText.hpp>
 #include <Data/StaticList.hpp>
 
-#include <DrawFunctions/DrawText.hpp>
 #include <Data/LangText.hpp>
 
 // ====================================================================================================

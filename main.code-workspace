@@ -11,6 +11,9 @@
         },
         {
             "path": "../LetoOS"
+        },
+        {
+            "path": "../LetoUI"
         }
     ],
     "extensions": {
