@@ -11,7 +11,6 @@
 #include <SceneManager/ISceneManager.hpp>
 
 #include <LetoFunctions/Draw.hpp>
-#include <Graphics/Fonts/base_6x6/base_6x6_font.hpp>
 
 enum DEBUG_MODE
 {

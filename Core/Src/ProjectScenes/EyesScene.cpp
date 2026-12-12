@@ -42,7 +42,6 @@ void EyesScene::OnShow()
     eye2_anim.Play();
 }
 
-#include <Graphics/Fonts/base_6x6/base_6x6_font.hpp>
 #include <LetoFunctions/Draw.hpp>
 
 void EyesScene::Draw(IScreen& screen)

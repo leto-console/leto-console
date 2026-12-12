@@ -405,9 +405,6 @@ void Application::InitOnSystemModeChanged()
 	}
 }
 
-#include <DrawFunctions/DrawText.hpp>
-#include <Graphics/DefaultFont.hpp>
-
 #include <LetoOS/Time/DateTime.hpp>
 #include <LetoOS/System/DebugMode.hpp>
 #include <LetoOS/VirtualConsole/VirtualConsole.hpp>
@@ -433,8 +430,7 @@ void Application::InitOnSystemModeChanged()
 #include "Common/ProjectHandlers.h"
 
 #include <LetoOS/AppLoader/AppScene.hpp>
-
-#include "Graphics/Fonts/InitFonts.hpp"
+#include <LetoOS/Fonts/InitFonts.hpp>
 
 void __TIM1_Handler()
 {
@@ -501,8 +497,6 @@ void Application::Init()
 	CommandHandler::RegConsoleCommand(&print_com);
 	CommandHandler::RegConsoleCommand(&alloc_com);
 #endif
-
-	DrawFunctions::SetDefaultFont(&Default_Font_8x8);
 
 	display.Init();
 
