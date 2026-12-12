@@ -405,7 +405,6 @@ void Application::InitOnSystemModeChanged()
 	}
 }
 
-#include <DrawFunctions/DrawText.hpp>
 #include <Graphics/DefaultFont.hpp>
 
 #include <LetoOS/Time/DateTime.hpp>
@@ -501,8 +500,6 @@ void Application::Init()
 	CommandHandler::RegConsoleCommand(&print_com);
 	CommandHandler::RegConsoleCommand(&alloc_com);
 #endif
-
-	DrawFunctions::SetDefaultFont(&Default_Font_8x8);
 
 	display.Init();
 

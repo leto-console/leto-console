@@ -11,7 +11,8 @@
 
 static const LetoFont_V1* SceneFont()
 {
-        return leto::font::FindFont(7, LFT_V1_MONO_NORMAL);
+	static const LetoFont_V1* font = leto::font::FindFont(6, LFT_V1_MONO_NORMAL);
+	return font;
 }
 
 #ifndef __STM32__

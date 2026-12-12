@@ -205,7 +205,7 @@ protected:
 		edit_data = current;
 		if (setting_font)
 		{
-			CharWidth = leto::graphics::GetTextWidth("X", setting_font);
+			CharWidth = leto::graphics::GetTextWidth("X", setting_font, {});
 			CharHeight = leto::font::GetHeight(setting_font);
 		}
 	}
@@ -228,7 +228,7 @@ protected:
 
             for (int i = 0; i < 2; ++i)
             {
-                Point2_i p = position + Point2_i{name_value_offset + (edit_char + i) * CharWidth, 0};
+                Point2_i p = position + Point2_i{name_value_offset + (edit_char + i) * (CharWidth-1), 0};
                 leto::graphics::DrawString(IScreen::ToHandle(&screen), p.x, p.y,
                     &edit_text.ConstChar()[edit_char + i], 1, setting_font, BlackColor, WhiteColor);
             }
