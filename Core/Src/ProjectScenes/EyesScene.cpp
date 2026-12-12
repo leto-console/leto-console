@@ -17,17 +17,16 @@
 
 void EyesScene::WelcomeDraw(IScreen& screen)
 {
-	using namespace DrawFunctions;
 	eye1_anim.Tick();
 	eye2_anim.Tick();
 
 	const BitmapData* frame1 = eye1_anim.GetCurrent();
 	if (frame1)
-		DrawBitmap(screen, {64 - frame1->width, 32 - frame1->height / 2}, *frame1, WhiteColor);
+		DrawFunctions::DrawBitmap(screen, {64 - frame1->width, 32 - frame1->height / 2}, *frame1, WhiteColor);
 
 	const BitmapData* frame2 = eye2_anim.GetCurrent();
 	if (frame2)
-		DrawBitmap(screen, {64, 32 - frame2->height / 2}, *frame2, WhiteColor);
+		DrawFunctions::DrawBitmap(screen, {64, 32 - frame2->height / 2}, *frame2, WhiteColor);
 }
 
 EyesScene::EyesScene(ISceneManager* scene_manager) :

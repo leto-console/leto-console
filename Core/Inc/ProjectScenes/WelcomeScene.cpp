@@ -1,7 +1,6 @@
 #include "WelcomeScene.hpp"
 
 #include "ProjectScenes/SceneID.hpp"
-#include <Graphics/DefaultFont.hpp>
 #include <DrawFunctions/DrawRectangle.hpp>
 #include <SceneManager/ISceneManager.hpp>
 
@@ -36,8 +35,8 @@ void WelcomeScene::Draw(IScreen& screen)
 
 	//DrawRectangle(
 	//	screen,
-	//	{ 64 - TextWidth(name) / 2, 40 - 1 },
-	//	{ 64 + TextWidth(name) / 2, 40 + Default_Font_8x8.GetHeight() },
+	//	{ 64 - leto::graphics::GetTextWidth(name, font) / 2, 40 - 1 },
+	//	{ 64 + leto::graphics::GetTextWidth(name, font) / 2, 40 + leto::font::GetHeight(font) },
 	//	WhiteColor
 	//);
 //

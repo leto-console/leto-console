@@ -212,8 +212,6 @@ protected:
 
 	void DrawValue(IScreen& screen) override
 	{
-		using namespace DrawFunctions;
-
 		if (IsCaptured())
 		{
 			// TODO: добавить blink, основанный на таймере
@@ -230,7 +228,8 @@ protected:
 
             for (int i = 0; i < 2; ++i)
             {
-                leto::graphics::DrawString(IScreen::ToHandle(&screen), position + Point2_i{name_value_offset + (edit_char + i) * CharWidth, 0},
+                Point2_i p = position + Point2_i{name_value_offset + (edit_char + i) * CharWidth, 0};
+                leto::graphics::DrawString(IScreen::ToHandle(&screen), p.x, p.y,
                     &edit_text.ConstChar()[edit_char + i], 1, setting_font, BlackColor, WhiteColor);
             }
 

@@ -4,15 +4,21 @@
 
 #include <Input/EncoderEvent.hpp>
 
-#include <Graphics/DefaultFont.hpp>
-
 #include <Data/StaticText.hpp>
+
+#include <LetoFunctions/Draw.hpp>
+#include <LetoFunctions/Font.hpp>
+
 #include <DrawFunctions/DrawLine.hpp>
-#include <DrawFunctions/DrawText.hpp>
 
 #include <cstdio>
 
 #include <LetoOS/SSD1306/SSD1306_Properties.hpp>
+
+static const LetoFont_V1* EEPROMFont()
+{
+	return leto::font::FindFont(7, LFT_V1_MONO_NORMAL);
+}
 
 // Страница с информацией в EEPROM 
 class EEPROMReadScene : public IScene
@@ -53,8 +59,6 @@ public:
 	}
 	void DrawByteLine(IScreen& screen, Point2_i point, uint8_t* data, uint32_t size)
 	{
-		using namespace DrawFunctions;
-
 		StaticText32 text{};
 		RGBColor text_clr, back_clr;
 
@@ -69,7 +73,7 @@ public:
 #endif
 
 			snprintf(text.CharPtr(), 3, "%02X", data[i]);
-			DrawString(screen, point, text, text_clr, back_clr, false, &Default_Font_7x7);
+			leto::graphics::DrawString(IScreen::ToHandle(&screen), point, text, EEPROMFont(), text_clr, back_clr);
 			point.x += 14;
 		}
 
@@ -90,7 +94,8 @@ public:
 	}
 	void Draw(IScreen& screen) override
 	{
-		using namespace DrawFunctions;
+		LetoScreen_V1* leto_screen = IScreen::ToHandle(&screen);
+		const LetoFont_V1* font = EEPROMFont();
 
 		constexpr int left_offset = 17;
 		constexpr int font_width = 7;
@@ -103,7 +108,7 @@ public:
 		
 		for (uint8_t i = 0; i < 8; ++i)
 		{
-			DrawString(screen, {0, i * line_height}, GetPosText(startPos + i * 8), line_num_clr, BlackColor, false, &Default_Font_7x7);
+			leto::graphics::DrawString(leto_screen, {0, i * line_height}, GetPosText(startPos + i * 8), font, line_num_clr, BlackColor);
 			if (!charMode)
 			{
 				DrawByteLine(screen, {left_offset, i * line_height}, data + startPos + i * 8, 8);
@@ -113,18 +118,18 @@ public:
 				for (uint8_t byte = 0; byte < 8; ++byte)
 				{
 					char symbol = (data + startPos + i * 8)[byte];
-					DrawChar(screen, { left_offset + byte * 2 * font_width + font_width / 2, i * line_height }, &symbol, WhiteColor, BlackColor, false, &Default_Font_7x7);
+					leto::graphics::DrawString(leto_screen, left_offset + byte * 2 * font_width + font_width / 2, i * line_height, &symbol, 1, font, WhiteColor, BlackColor);
 				}
 			}
 		}
 
 		int line_x = left_offset - 4;
-		DrawLine(screen, {line_x, 0}, {line_x, SSD1306_Height}, WhiteColor);
+		DrawFunctions::DrawLine(screen, {line_x, 0}, {line_x, SSD1306_Height}, WhiteColor);
 
 		for (uint8_t i = 0; i < 8; ++i)
 		{
 			line_x = left_offset + font_width * 2 * i - 1;
-			DrawLine(screen, {line_x, 0}, {line_x, SSD1306_Height}, WhiteColor);
+			DrawFunctions::DrawLine(screen, {line_x, 0}, {line_x, SSD1306_Height}, WhiteColor);
 		}
 	}
 	bool ProcessInput(const AppEvent& event) override 
