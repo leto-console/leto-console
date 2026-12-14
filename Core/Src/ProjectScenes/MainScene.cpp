@@ -34,7 +34,8 @@ static constexpr MainMenuDef menu_def[]
 	{ {"EEPROM"},											SceneID::EEPROM, (int) SystemMode::USER },
 	{ {"FILES", 	{ Translation::RUS("ФАЙЛЫ") }},			SceneID::FILE_MANAGER },
 	{ {"DEBUG"},											SceneID::DEBUG_SCENE },
-	{ {"UI_TEST",	{ Translation::RUS("ТЕСТ UI") }},		SceneID::NEW_UI_TEST },
+	{ {"UI_TEST",	{ Translation::RUS("ТЕСТ_UI") }},		SceneID::NEW_UI_TEST },
+	{ {"OS_UI",		{ Translation::RUS("OS_UI") }},			SceneID::OS_UI_TEST },
 };
 
 static constexpr LangText<2> txt_EXIT		{ "EXIT", 		{ Translation::RUS("ВЫЙТИ") } };
