@@ -162,3 +162,116 @@ SCREENS = [
     ("calc-input", screen_input),
     ("calc-result", screen_result),
 ]
+
+# Программистский режим: тот же экран и та же сетка 4x5, но у каждой
+# клавиши два значения. `B` — слой FN (у DEL своя клавиша в нижнем ряду),
+# поэтому в нижнем ряду помещается циклическая кнопка системы счисления.
+PROG_HEADER_Y = 3
+PROG_BASES = ["HEX", "DEC", "BIN", "OCT"]
+PROG_WORD_LABEL = {
+    "INT8": "I8", "UINT8": "U8",
+    "INT16": "I16", "UINT16": "U16",
+    "INT32": "I32", "UINT32": "U32",
+}
+
+
+def prog_main_keys(base):
+    return [
+        ["7", "8", "9", "A"],
+        ["4", "5", "6", "B"],
+        ["1", "2", "3", "C"],
+        ["0", "D", "E", "F"],
+        ["AC", "DEL", base, "="],
+    ]
+
+
+def prog_fn_keys(base):
+    return [
+        ["AND", "OR", "I8", "U8"],
+        ["XOR", "NOT", "I16", "U16"],
+        ["<<", ">>", "I32", "U32"],
+        ["+", "-", "\u00d7", "\u00f7"],
+        ["AC", "DEL", base, "="],
+    ]
+
+
+def prog_main(f, s):
+    """Крупная строка: 2x, если влезает; иначе 1x; длинный BIN — две строки."""
+    maxw = W - 2 * PAD
+    if width(s, 2) <= maxw:
+        text(f, W - PAD, 20, s, 1, 2, "right")
+    elif width(s, 1) <= maxw:
+        text(f, W - PAD, 23, s, 1, 1, "right")
+    else:
+        words = s.split(" ")
+        half = (len(words) + 1) // 2
+        lines = [" ".join(words[:half]), " ".join(words[half:])]
+        for y, line in zip((19, 27), lines):
+            text(f, W - PAD, y, line, 1, 1, "right")
+
+
+def screen_programmer(base="HEX", word="INT16", expression="", main="0",
+                      pressed=None, layer="main"):
+    f = Frame(W, H)
+    f.bitmap(ICON_MENU, PAD, 4, 1, 1, "menu")
+    text(f, W - PAD, PROG_HEADER_Y, base + " " + word, 1, 1, "right")
+    text(f, W - PAD, 11, expression, 1, 1, "right")
+    prog_main(f, main)
+
+    rows = prog_fn_keys(base) if layer == "fn" else prog_main_keys(base)
+    for r, row in enumerate(rows):
+        for c, label in enumerate(row):
+            key(f, KX + c * (KW + GAP), KY + r * (KH + GAP),
+                label, label == pressed)
+
+    hint(f, "A", "ACTION", PAD + 4)
+    hint(f, "B", "FN", W - PAD, align="right")
+    return f
+
+
+def bin_grouped(value, bits):
+    bits_str = format(value & ((1 << bits) - 1), "0%db" % bits)
+    return " ".join(bits_str[i:i + 4] for i in range(0, bits, 4))
+
+
+def screen_prog_input():
+    """HEX/INT8: ввод операнда 5A после A5 OR, нажата A."""
+    return screen_programmer("HEX", "INT8", "A5 OR", "5A", "A")
+
+
+def screen_prog_fn():
+    """Второй слой по B: побитовые, сдвиги, математика и разрядность."""
+    return screen_programmer("HEX", "INT8", "A5 OR", "5A", "OR", "fn")
+
+
+def screen_prog_result():
+    """После =: A5 OR 5A = FF, в DEC/INT8 это -1."""
+    return screen_programmer("DEC", "INT8", "A5 OR 5A", "-1", "=")
+
+
+def screen_prog_bin():
+    """Тот же ответ в BIN/INT8: байт целиком, по 4 бита."""
+    return screen_programmer("BIN", "INT8", "A5 OR 5A",
+                             bin_grouped(0xFF, 8), "=")
+
+
+def screen_prog_oct():
+    """Ответ в OCT/UINT16: разрядность видна по ведущим нулям."""
+    return screen_programmer("OCT", "UINT16", "A5 OR 5A",
+                             format(0xFF, "06o"), "=")
+
+
+def screen_prog_long():
+    """BIN/INT32: 32 бита в две строки 1x по 16 бит."""
+    return screen_programmer("BIN", "INT32", "A5 OR 5A",
+                             bin_grouped(0xFFFFFFFF, 32), "=")
+
+
+PROG_SCREENS = [
+    ("calc-programmer-input", screen_prog_input),
+    ("calc-programmer-fn", screen_prog_fn),
+    ("calc-programmer-result", screen_prog_result),
+    ("calc-programmer-bin", screen_prog_bin),
+    ("calc-programmer-oct", screen_prog_oct),
+    ("calc-programmer-long", screen_prog_long),
+]

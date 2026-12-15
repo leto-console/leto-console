@@ -29,7 +29,7 @@ SPECS = [
     ("screen-toast-card", overlays.toast_card),
     ("calc-input", calc.screen_input),
     ("calc-result", calc.screen_result),
-]
+] + calc.PROG_SCREENS
 
 
 def main(argv):
