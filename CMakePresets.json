@@ -168,6 +168,21 @@
                 "USE_SCREEN": "USE_ST7735",
                 "CORE_BUILD_PRESET": "macos-debug"
             }
+        },
+        {
+            "name": "web-release",
+            "displayName": "web-release",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_TOOLCHAIN_FILE": {
+                    "type": "FILEPATH",
+                    "value": "${sourceDir}/cmake/toolchain-emscripten.cmake"
+                },
+                "CMAKE_BUILD_TYPE": "Release",
+                "PRESET_DEFINE_MACRO": "__LINUX__",
+                "USE_SCREEN": "USE_ST7735",
+                "LETO_WEB_SINGLE_FILE": "OFF"
+            }
         }
     ],
     "buildPresets": [
@@ -202,6 +217,10 @@
         {
             "name": "macos-st7735-debug",
             "configurePreset": "macos-st7735-debug"
+        },
+        {
+            "name": "web-release",
+            "configurePreset": "web-release"
         }
     ]
 }

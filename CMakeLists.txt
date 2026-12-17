@@ -88,11 +88,27 @@ else ()
 
 	elseif (${PRESET_DEFINE_MACRO} STREQUAL "__LINUX__")
 
-		# Unix-бэкенд обслуживает и Linux, и macOS (см. ADR 0003).
-		find_package(SDL2 REQUIRED CONFIG)
-
+		# Unix-бэкенд обслуживает Linux, macOS (ADR 0003) и Emscripten/Web.
 		add_executable ("${PROJECT_NAME}" "Core/Main/App.cpp" "${CPP_COURCES}")
-		
+
+		if (EMSCRIPTEN)
+			# SDL2 в Emscripten — порт (-sUSE_SDL=2), внешний пакет не нужен.
+			option(LETO_WEB_SINGLE_FILE "Собрать web-сборку одним .js файлом" OFF)
+			target_compile_options(${PROJECT_NAME} PRIVATE -sUSE_SDL=2)
+			target_link_options(${PROJECT_NAME} PRIVATE -sUSE_SDL=2)
+			if (LETO_WEB_SINGLE_FILE)
+				target_link_options(${PROJECT_NAME} PRIVATE -sSINGLE_FILE=1)
+			endif()
+			add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+				COMMAND ${CMAKE_COMMAND} -E copy_if_different
+					"${CMAKE_CURRENT_SOURCE_DIR}/web/index.html"
+					"${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/index.html"
+				COMMENT "Копирование web/index.html в ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+			)
+		else()
+			find_package(SDL2 REQUIRED CONFIG)
+		endif()
+
 	endif ()
 		
 endif ()

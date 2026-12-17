@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LETO Console — Web</title>
+<style>
+    html, body { margin: 0; height: 100%; background: #111; color: #aaa; font-family: sans-serif; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    canvas { width: 480px; height: 384px; image-rendering: pixelated; background: #000; }
+    .hint { font-size: 13px; }
+</style>
+</head>
+<body>
+<canvas id="canvas" width="480" height="384" tabindex="0"></canvas>
+<div class="hint">Клавиши: стрелки — навигация, Enter — выбор, Esc — назад. Кликните по экрану, чтобы захватить ввод.</div>
+<script>
+var Module = { canvas: document.getElementById('canvas') };
+</script>
+<script src="leto-console.js"></script>
+</body>
+</html>
