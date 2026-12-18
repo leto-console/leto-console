@@ -2,20 +2,186 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>LETO Console — Web</title>
 <style>
-    html, body { margin: 0; height: 100%; background: #111; color: #aaa; font-family: sans-serif; }
-    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-    canvas { width: 480px; height: 384px; image-rendering: pixelated; background: #000; }
-    .hint { font-size: 13px; }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0;
+        height: 100%;
+        background: #111;
+        color: #aaa;
+        font-family: sans-serif;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 12px;
+        min-height: 100dvh;
+    }
+    canvas {
+        display: block;
+        width: min(480px, 100%);
+        height: auto;
+        aspect-ratio: 480 / 384;
+        image-rendering: pixelated;
+        background: #000;
+        touch-action: none;
+    }
+    .controls {
+        position: relative;
+        width: min(480px, 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 176px;
+        touch-action: none;
+    }
+    .dpad {
+        display: grid;
+        grid-template-columns: repeat(3, 56px);
+        grid-template-rows: repeat(3, 56px);
+        gap: 4px;
+    }
+    .btn {
+        -webkit-appearance: none;
+        appearance: none;
+        border: 2px solid #555;
+        background: #222;
+        color: #ddd;
+        border-radius: 50%;
+        width: 56px;
+        height: 56px;
+        font: 600 18px/1 sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active, .btn.pressed {
+        background: #555;
+        border-color: #aaa;
+        color: #fff;
+    }
+    .btn svg { width: 22px; height: 22px; fill: currentColor; pointer-events: none; }
+    .dpad .up    { grid-column: 2; grid-row: 1; }
+    .dpad .left  { grid-column: 1; grid-row: 2; }
+    .dpad .right { grid-column: 3; grid-row: 2; }
+    .dpad .down  { grid-column: 2; grid-row: 3; }
+    .ab {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: 56px 56px;
+        grid-template-rows: 56px 56px;
+        gap: 4px;
+    }
+    .ab .b { grid-column: 1; grid-row: 2; }
+    .ab .a { grid-column: 2; grid-row: 1; }
+    .menu {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: auto;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 18px;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+    }
+    .hint { font-size: 12px; text-align: center; }
 </style>
 </head>
 <body>
 <canvas id="canvas" width="480" height="384" tabindex="0"></canvas>
-<div class="hint">Клавиши: стрелки — навигация, Enter — выбор, Esc — назад. Кликните по экрану, чтобы захватить ввод.</div>
+<div class="controls" aria-label="Кнопки консоли">
+    <div class="dpad">
+        <button class="btn up" data-key="ArrowUp" aria-label="Вверх"><svg viewBox="0 0 24 24"><path d="M12 5l7 9H5z"/></svg></button>
+        <button class="btn left" data-key="ArrowLeft" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="M5 12l9-7v14z"/></svg></button>
+        <button class="btn right" data-key="ArrowRight" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="M19 12l-9 7V5z"/></svg></button>
+        <button class="btn down" data-key="ArrowDown" aria-label="Вниз"><svg viewBox="0 0 24 24"><path d="M12 19l-7-9h14z"/></svg></button>
+    </div>
+    <div class="ab">
+        <button class="btn b" data-key="Space" aria-label="B">B</button>
+        <button class="btn a" data-key="Enter" aria-label="A">A</button>
+    </div>
+    <button class="btn menu" data-key="Escape" aria-label="Меню">MENU</button>
+</div>
+<div class="hint">Клавиши: стрелки — навигация, Enter — A, Space — B, Esc — меню. На телефоне используйте кнопки.</div>
 <script>
 var Module = { canvas: document.getElementById('canvas') };
+
+(function () {
+    var KEY_INFO = {
+        ArrowUp:    { key: 'ArrowUp',    keyCode: 38 },
+        ArrowDown:  { key: 'ArrowDown',  keyCode: 40 },
+        ArrowLeft:  { key: 'ArrowLeft',  keyCode: 37 },
+        ArrowRight: { key: 'ArrowRight', keyCode: 39 },
+        Enter:      { key: 'Enter',      keyCode: 13 },
+        Space:      { key: ' ',          keyCode: 32 },
+        Escape:     { key: 'Escape',     keyCode: 27 }
+    };
+
+    function sendKey(type, code) {
+        var info = KEY_INFO[code];
+        if (!info) return;
+        var ev = new KeyboardEvent(type, {
+            key: info.key,
+            code: code,
+            bubbles: true,
+            cancelable: true
+        });
+        // KeyboardEvent ignores keyCode/which in the constructor; SDL reads them.
+        Object.defineProperty(ev, 'keyCode', { get: function () { return info.keyCode; } });
+        Object.defineProperty(ev, 'which',   { get: function () { return info.keyCode; } });
+        window.dispatchEvent(ev);
+    }
+
+    function bindButton(btn) {
+        var code = btn.dataset.key;
+        var active = false;
+
+        function press(e) {
+            e.preventDefault();
+            if (active) return;
+            active = true;
+            btn.classList.add('pressed');
+            if (btn.setPointerCapture && e.pointerId !== undefined) {
+                try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            sendKey('keydown', code);
+        }
+        function release(e) {
+            if (!active) return;
+            if (e) e.preventDefault();
+            active = false;
+            btn.classList.remove('pressed');
+            sendKey('keyup', code);
+        }
+
+        btn.addEventListener('pointerdown', press);
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointercancel', release);
+        btn.addEventListener('lostpointercapture', release);
+        btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.btn[data-key]'), bindButton);
+
+    document.addEventListener('touchmove', function (e) {
+        if (e.target.closest && e.target.closest('.controls')) e.preventDefault();
+    }, { passive: false });
+})();
 </script>
 <script src="leto-console.js"></script>
 </body>
