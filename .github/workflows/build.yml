@@ -25,10 +25,10 @@ jobs:
             test: false
           # Linux — единственное место, где компилируется ветка загрузчика на
           # dlopen: STM32 и Windows идут другими путями.
-          # 24.04, а не ubuntu-latest: бинарник должен запускаться на Debian 13
-          # (glibc 2.41), а свежий раннер собирает с более новой glibc.
+          # 22.04 (glibc 2.35), а не ubuntu-latest: бинарник должен запускаться
+          # на Debian 11/12/13, а свежий раннер собирает с более новой glibc.
           - preset: "linux-st7735-debug"
-            os: ubuntu-24.04
+            os: ubuntu-22.04
             test: true
           # Тот же Unix-бэкенд на arm64: единственный раннер, где ld64 видит
           # невыровненный указатель в ABI (#93).
@@ -36,8 +36,9 @@ jobs:
             os: macos-latest
             test: true
           # WebAssembly/Emscripten: та же ветка __LINUX__, SDL2 идёт портом.
+          # 22.04 — единый раннер с linux-джобой.
           - preset: "web-release"
-            os: ubuntu-latest
+            os: ubuntu-22.04
             test: false
     runs-on: ${{ matrix.os }}
 
