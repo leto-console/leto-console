@@ -27,6 +27,7 @@ enum class SceneID
 	SETTING_ACCOUNT,
 	FILE_MANAGER,
 	NEW_UI_TEST,
+	OS_UI_TEST,
 	LOGOUT,				// Сцена выхода из текущего аккаунта/режима
 	__SCREENS_COUNT
 };

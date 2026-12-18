@@ -20,24 +20,29 @@
 struct MainMenuDef
 {
 	LangText<2> name;
+	const LangText<2>* action;
 	SceneID ID;
 	int exclude_mode;
 };
 
+static constexpr LangText<2> txt_PLAY 		{ "PLAY", 	{ Translation::RUS("ИГРАТЬ") }};
+static constexpr LangText<2> txt_CHANGE 	{ "CHANGE", { Translation::RUS("ИЗМЕНИТЬ") }};
+static constexpr LangText<2> txt_EXIT		{ "EXIT", 	{ Translation::RUS("ВЫЙТИ") } };
+
 static constexpr MainMenuDef menu_def[]
 {
-	{ {"GAMES", 	{ Translation::RUS("ИГРЫ") }},			SceneID::GAMES_CENTER, (int) SystemMode::ADMIN },
-	{ {"SETTINGS", 	{ Translation::RUS("НАСТРОЙКИ") }},		SceneID::SETTINGS },
-	{ {"SETTINGS2", { Translation::RUS("НАСТРОЙКИ2") }},	SceneID::SETTINGS2, (int) SystemMode::USER },
-	{ {"ACCOUNT", 	{ Translation::RUS("АККАУНТ") }},		SceneID::SETTING_ACCOUNT },
-	{ {"SYSTEM", 	{ Translation::RUS("СИСТЕМА") }},		SceneID::SYSTEM },
-	{ {"EEPROM"},											SceneID::EEPROM, (int) SystemMode::USER },
-	{ {"FILES", 	{ Translation::RUS("ФАЙЛЫ") }},			SceneID::FILE_MANAGER },
-	{ {"DEBUG"},											SceneID::DEBUG_SCENE },
-	{ {"UI_TEST",	{ Translation::RUS("ТЕСТ UI") }},		SceneID::NEW_UI_TEST },
+	{ {"GAMES", 	{ Translation::RUS("ИГРЫ") }},			&txt_PLAY, 		SceneID::GAMES_CENTER, (int) SystemMode::ADMIN },
+	{ {"SETTINGS", 	{ Translation::RUS("НАСТРОЙКИ") }},		{}, 			SceneID::SETTINGS },
+	{ {"SETTINGS2", { Translation::RUS("НАСТРОЙКИ2") }},	{}, 			SceneID::SETTINGS2, (int) SystemMode::USER },
+	{ {"ACCOUNT", 	{ Translation::RUS("АККАУНТ") }},		&txt_CHANGE, 	SceneID::SETTING_ACCOUNT },
+	{ {"SYSTEM", 	{ Translation::RUS("СИСТЕМА") }},		{}, 			SceneID::SYSTEM },
+	{ {"EEPROM"},											{}, 			SceneID::EEPROM, (int) SystemMode::USER },
+	{ {"FILES", 	{ Translation::RUS("ФАЙЛЫ") }},			{}, 			SceneID::FILE_MANAGER },
+	{ {"DEBUG"},											{}, 			SceneID::DEBUG_SCENE },
+	{ {"UI_TEST",	{ Translation::RUS("ТЕСТ_UI") }},		{}, 			SceneID::NEW_UI_TEST },
+	{ {"OS_UI",		{ Translation::RUS("OS_UI") }},			{}, 			SceneID::OS_UI_TEST },
 };
 
-static constexpr LangText<2> txt_EXIT		{ "EXIT", 		{ Translation::RUS("ВЫЙТИ") } };
 static constexpr LangText<2> txt_ARE_YOU	{ "ARE YOU", 	{ Translation::RUS("ВЫ") } };
 static constexpr LangText<2> txt_SURE		{ "SURE?", 		{ Translation::RUS("УВЕРЕНЫ?") } };
 static constexpr LangText<2> txt_M_question	{ "M?", 		{ Translation::RUS("А?") } };
@@ -110,3 +115,35 @@ bool MainScene::ProcessInput(const AppEvent& event)
 	return true;
 }
 
+NEW_LETO_UI_USING
+
+class SceneSwitcher : public ICaller
+{
+public:
+	SceneSwitcher(ISceneManager* manager, SceneID scene_id) 
+		: manager{ manager }, scene_id{ scene_id }
+	{ }
+
+	void Call() override
+	{
+		if (manager)
+			manager->SwitchScene(scene_id);
+	}
+
+protected:
+	ISceneManager* manager;
+	SceneID scene_id;
+};
+
+NewMainScene::NewMainScene(ISceneManager* manager, UI_Object* parent)
+	: SystemUI_MainScene{ manager, parent }
+{
+	for (const MainMenuDef& def : menu_def)
+	{
+		if (scene_manager->IsExists((uint32_t) def.ID) && !((int) GetSystemMode() & def.exclude_mode))
+		{
+			AddButton(def.name.Text(), def.action ? def.action->Text() : StaticTextView{}, leto_new SceneSwitcher(manager, def.ID));
+		}
+	}
+	AddButton(txt_EXIT.Text(), txt_EXIT.Text(), leto_new SceneSwitcher(manager, SceneID::LOGOUT));
+}

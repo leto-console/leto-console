@@ -32,4 +32,18 @@ public:
 	SCENE_NO_ARGS_BUILDER(MainScene)
 };
 
+#include <LetoOS/Scenes/SystemUI_MainScene.hpp>
+
+NEW_LETO_UI_BEGIN
+
+class NewMainScene : public SystemUI_MainScene
+{
+public:
+	NewMainScene(ISceneManager* manager = nullptr, UI_Object* parent = nullptr);
+
+	SCENE_ONE_ARG_BUILDER(NewMainScene, UI_Object*)
+};
+
+NEW_LETO_UI_END
+
 #endif
