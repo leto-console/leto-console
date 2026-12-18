@@ -172,5 +172,15 @@ target_link_libraries("${PROJECT_NAME}" PUBLIC LetoOS LetoUI LetoCore LetoAPI)
 
 install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION bin
-	COMPONENT app
+    COMPONENT app
 )
+
+if (EMSCRIPTEN)
+    install(FILES
+        "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}.wasm"
+        "${CMAKE_CURRENT_SOURCE_DIR}/web/index.html"
+        DESTINATION bin
+        COMPONENT app
+        OPTIONAL
+    )
+endif()
