@@ -182,7 +182,7 @@
                 "PRESET_DEFINE_MACRO": "__LINUX__",
                 "USE_SCREEN": "USE_ST7735",
                 "CORE_BUILD_PRESET": "web-release",
-                "LETO_WEB_SINGLE_FILE": "OFF"
+                "LETO_WEB_SINGLE_FILE": "ON"
             }
         }
     ],

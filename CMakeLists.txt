@@ -93,7 +93,7 @@ else ()
 
 		if (EMSCRIPTEN)
 			# SDL2 в Emscripten — порт (-sUSE_SDL=2), внешний пакет не нужен.
-			option(LETO_WEB_SINGLE_FILE "Собрать web-сборку одним .js файлом" OFF)
+			option(LETO_WEB_SINGLE_FILE "Собрать web-сборку одним .js файлом (открывается с file://)" ON)
 			target_compile_options(${PROJECT_NAME} PRIVATE -sUSE_SDL=2)
 			target_link_options(${PROJECT_NAME} PRIVATE -sUSE_SDL=2)
 			if (LETO_WEB_SINGLE_FILE)
