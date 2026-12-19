@@ -25,14 +25,21 @@ jobs:
             test: false
           # Linux — единственное место, где компилируется ветка загрузчика на
           # dlopen: STM32 и Windows идут другими путями.
+          # 22.04 (glibc 2.35), а не ubuntu-latest: бинарник должен запускаться
+          # на Debian 11/12/13, а свежий раннер собирает с более новой glibc.
           - preset: "linux-st7735-debug"
-            os: ubuntu-latest
+            os: ubuntu-22.04
             test: true
           # Тот же Unix-бэкенд на arm64: единственный раннер, где ld64 видит
           # невыровненный указатель в ABI (#93).
           - preset: "macos-st7735-debug"
             os: macos-latest
             test: true
+          # WebAssembly/Emscripten: та же ветка __LINUX__, SDL2 идёт портом.
+          # 22.04 — единый раннер с linux-джобой.
+          - preset: "web-release"
+            os: ubuntu-22.04
+            test: false
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -46,7 +53,7 @@ jobs:
     # SDL2 подключается только в ветке __LINUX__ (find_package в CMakeLists);
     # её же собирает macOS. STM32 собирается arm-none-eabi и пакета не использует.
     - name: Install SDL2 (Linux)
-      if: runner.os == 'Linux' && !startsWith(matrix.preset, 'stm32')
+      if: runner.os == 'Linux' && !startsWith(matrix.preset, 'stm32') && matrix.preset != 'web-release'
       run: |
         sudo apt-get update
         sudo apt-get install -y -q libsdl2-dev
@@ -58,6 +65,12 @@ jobs:
 
     # Пресет определяет тулчейн, а не раннер: linux-st7735-debug идёт по
     # __LINUX__ и в arm-none-eabi не нуждается.
+    - name: Set up Emscripten
+      if: matrix.preset == 'web-release'
+      uses: mymindstorm/setup-emsdk@v14
+      with:
+        version: latest
+
     - name: Install Arm GNU Toolchain (Linux)
       if: startsWith(matrix.preset, 'stm32')
       uses: carlosperate/arm-none-eabi-gcc-action@v1
