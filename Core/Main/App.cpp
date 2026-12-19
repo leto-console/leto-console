@@ -34,8 +34,6 @@ static void WebFrame()
 			if (reboot)
 			{
 				SystemRestart();
-				// SystemRestart() в LetoOS пока не перезагружает страницу — страхуемся.
-				emscripten_run_script("window.location.reload()");
 			}
 			return;
 		}
