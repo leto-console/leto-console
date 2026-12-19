@@ -772,7 +772,7 @@ void Application::InitUserScenes()
 
 	NEW_LETO_UI_USING
 	
-	SystemSceneManager::Instance().AddSceneBuilder<TestContainer_Scene>(SceneID::NEW_UI_TEST, &test_callback);
+	SystemSceneManager::Instance().AddSceneBuilder<TestMenu_Scene>(SceneID::NEW_UI_TEST, &test_callback);
 
 	static UI_Root parent{leto_api_v1->Globals->GetAllocator()};
 	SystemSceneManager::Instance().AddSceneBuilder<NewMainScene>(SceneID::OS_UI_TEST, static_cast<UI_Object*>(&parent));
