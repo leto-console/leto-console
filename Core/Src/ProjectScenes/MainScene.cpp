@@ -117,6 +117,8 @@ bool MainScene::ProcessInput(const AppEvent& event)
 
 NEW_LETO_UI_USING
 
+#include <LetoUI/Menu/UI_Dialog.hpp>
+
 class SceneSwitcher : public ICaller
 {
 public:
@@ -135,6 +137,55 @@ protected:
 	SceneID scene_id;
 };
 
+class ExitCaller : public ICaller
+{
+public:
+	ExitCaller() 
+	{ }
+
+	void Call() override
+	{
+		SetSystemMode(SystemMode::AUTH);
+		AuthHandler::Instance().Logout();
+	}
+
+protected:
+	ISceneManager* manager;
+};
+
+static constexpr LangText<2> txt_ARE_YOU_SURE_M_q { "ARE YOU\nSURE?\nM?", { Translation::RUS("ВЫ\nУВЕРЕНЫ?\nА?") } };
+
+static UI_LabelButton* SetupDialogButton(UI_LabelButton* button)
+{
+	if (!button) return nullptr;
+	button->InitBaseCatchers();
+	button->ButtonCatchClick(SYSTEM_BTN_RIGHT);
+	button->SetTextColor(BlackColor);
+    button->SetBackroundColor(WhiteColor);
+	button->SetAlign(UI_XAlign::CENTER, UI_YAlign::CENTER);
+    button->SetFont(leto_api_v1->Font->FindFont(6, LFT_V1_BASE_NORMAL));
+	button->SetStyle({2,2});
+	return button;
+}
+
+class UI_Custom_DialogChanger : public UI_DialogChanger
+{
+protected:
+	UI_Menu* main_menu;
+
+public:
+    UI_Custom_DialogChanger(UI_Dialog* dialog, bool enable, UI_Menu* main_menu) 
+        : UI_DialogChanger{ dialog, enable }, main_menu{ main_menu }
+	{ }
+
+	void Call() override
+	{
+		UI_DialogChanger::Call();
+		main_menu->Enable(!enable);
+		main_menu->Show(!enable);
+	}
+};
+
 NewMainScene::NewMainScene(ISceneManager* manager, UI_Object* parent)
 	: SystemUI_MainScene{ manager, parent }
 {
@@ -145,5 +196,29 @@ NewMainScene::NewMainScene(ISceneManager* manager, UI_Object* parent)
 			AddButton(def.name.Text(), def.action ? def.action->Text() : StaticTextView{}, leto_new SceneSwitcher(manager, def.ID));
 		}
 	}
-	AddButton(txt_EXIT.Text(), txt_EXIT.Text(), leto_new SceneSwitcher(manager, SceneID::LOGOUT));
+
+	UI_Dialog* dialog = leto_new UI_Dialog{ { 100, 90 }, this };
+	AddButton(txt_EXIT.Text(), txt_EXIT.Text(), leto_new UI_Custom_DialogChanger{ dialog, true, main_menu });
+
+	dialog->SetPosition({30, 15});
+	dialog->SetMessage(txt_ARE_YOU_SURE_M_q.Text());
+	dialog->Menu().SetMargin(2);
+
+	UI_LabelButton* button = leto_new UI_LabelButton{ {80, 11}, &dialog->Menu(), leto_new ExitCaller{ } };
+	button->SetText(txt_YES.Text());
+	dialog->Menu().AddLayer(SetupDialogButton(button), true);
+	
+	button = leto_new UI_LabelButton{ {80, 11}, &dialog->Menu(), leto_new ExitCaller{ } };
+	button->SetText(txt_ABSOLUT.Text());
+	dialog->Menu().AddLayer(SetupDialogButton(button), true);
+
+	button = leto_new UI_LabelButton{ {80, 11}, &dialog->Menu(), leto_new UI_Custom_DialogChanger{ dialog, false, main_menu } };
+	button->SetText(txt_NO.Text());
+	dialog->Menu().AddLayer(SetupDialogButton(button), true);
+
+	button = leto_new UI_LabelButton{ {80, 11}, &dialog->Menu(), leto_new UI_Custom_DialogChanger{ dialog, false, main_menu } };
+	button->SetText(txt_IDN.Text());
+	dialog->Menu().AddLayer(SetupDialogButton(button), true);
+
+	AddChild(dialog);
 }

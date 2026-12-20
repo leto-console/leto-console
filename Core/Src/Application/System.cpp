@@ -762,20 +762,20 @@ void Application::InitUserScenes()
 	// ===========================================================================
 
 	// Кадр с выбором других кадров
-	SystemSceneManager::Instance().AddSceneBuilder<MainScene>(SceneID::MAIN);
+	SystemSceneManager::Instance().AddSceneBuilder<MainScene>(SceneID::OS_UI_TEST);
 
 	// Кадр приветствия
 	SystemSceneManager::Instance().AddSceneBuilder<WelcomeScene>(SceneID::WELCOME);
 
 	// Кадр с "глазками"
 	SystemSceneManager::Instance().AddSceneBuilder<EyesScene>(SceneID::EYES);
-
-	NEW_LETO_UI_USING
 	
+	NEW_LETO_UI_USING
+
 	SystemSceneManager::Instance().AddSceneBuilder<TestMenu_Scene>(SceneID::NEW_UI_TEST, &test_callback);
 
 	static UI_Root parent{leto_api_v1->Globals->GetAllocator()};
-	SystemSceneManager::Instance().AddSceneBuilder<NewMainScene>(SceneID::OS_UI_TEST, static_cast<UI_Object*>(&parent));
+	SystemSceneManager::Instance().AddSceneBuilder<NewMainScene>(SceneID::MAIN, static_cast<UI_Object*>(&parent));
 
 	SystemSceneManager::Instance().SwitchScene(SceneID::WELCOME);
 }
