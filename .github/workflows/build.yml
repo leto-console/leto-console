@@ -110,6 +110,38 @@ jobs:
         path: dist/${{ matrix.preset }}/
         if-no-files-found: error
 
+    # Pages-артефакт собирается только из web-release и только на main:
+    # PR-сборки не должны попадать на сайт. upload-pages-artifact кладёт
+    # содержимое dist/web-release/bin в корень сайта, поэтому index.html
+    # открывается по https://leto-console.github.io/leto-console/.
+    - name: Upload Pages Artifact
+      if: matrix.preset == 'web-release' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: dist/${{ matrix.preset }}/bin
+
+  # Деплой только с main: PR-сборки сайт не обновляют. Артефакт github-pages
+  # читается из этого же прогона, checkout не нужен. Очередь «pages» не даёт
+  # двум пушам подряд перезаписать деплой, но не отменяет начатый.
+  deploy-web:
+    name: Deploy Web to GitHub Pages
+    needs: build-and-pack
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
   ctx-lint:
     name: Agent knowledge base
     runs-on: ubuntu-latest
@@ -130,7 +162,7 @@ jobs:
   ci-result:
     name: CI Result
     if: always()
-    needs: [build-and-pack, ctx-lint]
+    needs: [build-and-pack, ctx-lint, deploy-web]
     runs-on: ubuntu-latest
     steps:
       - name: Check all jobs status
@@ -141,6 +173,11 @@ jobs:
           fi
           if [[ "${{ needs.ctx-lint.result }}" != "success" ]]; then
             echo "❌ Проверка базы знаний завершилась с ошибкой."
+            exit 1
+          fi
+          # На PR deploy-web пропускается — это нормально, сайт обновляется только с main.
+          if [[ "${{ needs.deploy-web.result }}" != "success" && "${{ needs.deploy-web.result }}" != "skipped" ]]; then
+            echo "❌ Деплой web-сборки на GitHub Pages завершился с ошибкой."
             exit 1
           fi
           echo "✅ Все сборки, тесты и проверки пройдены."
